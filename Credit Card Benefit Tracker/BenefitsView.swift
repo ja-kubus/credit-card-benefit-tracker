@@ -14,7 +14,9 @@ struct BenefitsView: View {
     @Query private var completions: [BenefitCompletion]
 
     @State private var selectedPeriod: BenefitPeriod = .monthly
-    @State private var expandedCategories: Set<BenefitCategory> = Set(BenefitCategory.allCases)
+    // Collapsed by default to reduce on-screen clutter; the user expands a
+    // category to see its benefits. Search auto-expands matching categories.
+    @State private var expandedCategories: Set<BenefitCategory> = []
     @State private var selectedCardIds: Set<PersistentIdentifier> = []
     @State private var showCardFilter = false
     @State private var searchText = ""
@@ -237,17 +239,23 @@ struct BenefitsView: View {
 
     private var benefitsList: some View {
         let itemsByCategory = benefitItemsByCategory(for: selectedPeriod)
-        let hasAnyBenefits = itemsByCategory.values.contains { !$0.isEmpty }
-        
+        // Only categories that actually have benefits for the current period and
+        // filter — empty categories are hidden rather than shown as blank rows.
+        let visibleCategories = BenefitCategory.allCases.filter { !(itemsByCategory[$0] ?? []).isEmpty }
+        let searching = !searchText.isEmpty
+
         return Group {
-            if !hasAnyBenefits {
+            if visibleCategories.isEmpty {
                 emptyBenefits
             } else {
                 List {
-                    ForEach(BenefitCategory.allCases, id: \.self) { category in
+                    ForEach(visibleCategories, id: \.self) { category in
+                        let items = itemsByCategory[category] ?? []
                         DisclosureGroup(
                             isExpanded: Binding(
-                                get: { expandedCategories.contains(category) },
+                                // While searching, keep matching categories open so
+                                // results aren't hidden behind a collapsed header.
+                                get: { searching || expandedCategories.contains(category) },
                                 set: { isExpanded in
                                     if isExpanded {
                                         expandedCategories.insert(category)
@@ -257,21 +265,13 @@ struct BenefitsView: View {
                                 }
                             )
                         ) {
-                            let items = itemsByCategory[category] ?? []
-                            if items.isEmpty {
-                                Text("No benefits in this category")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                                    .padding(.vertical, 8)
-                            } else {
-                                ForEach(items, id: \.completion.id) { item in
-                                    BenefitRow(
-                                        cardName: item.cardName,
-                                        catalogBenefit: item.benefit,
-                                        completion: item.completion,
-                                        hasStatementMatch: hasStatementMatch(for: item.completion, card: item.card)
-                                    )
-                                }
+                            ForEach(items, id: \.completion.id) { item in
+                                BenefitRow(
+                                    cardName: item.cardName,
+                                    catalogBenefit: item.benefit,
+                                    completion: item.completion,
+                                    hasStatementMatch: hasStatementMatch(for: item.completion, card: item.card)
+                                )
                             }
                         } label: {
                             HStack(spacing: 12) {
@@ -282,8 +282,7 @@ struct BenefitsView: View {
                                     .font(.subheadline.weight(.semibold))
                                     .foregroundStyle(.primary)
                                 Spacer()
-                                let count = itemsByCategory[category]?.count ?? 0
-                                Text("\(count)")
+                                Text("\(items.count)")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
@@ -397,17 +396,25 @@ struct BenefitsView: View {
     }
 }
 
+/// Compact benefit row: checkbox + name + card + amount, plus condensed value
+/// signals (a transaction-detected icon and a partial-usage chip). Tapping the
+/// row opens `BenefitDetailSheet` with the full description, reset date,
+/// anniversary editor and partial-usage controls — moved off the list to cut
+/// clutter while keeping the value signals visible at a glance.
 struct BenefitRow: View {
     let cardName: String
     let catalogBenefit: CatalogBenefit
     @Bindable var completion: BenefitCompletion
     var hasStatementMatch: Bool = false
-    @State private var showPartialUsageInput = false
-    @State private var showAnniversaryDatePicker = false
+    @State private var showDetail = false
+
+    private var transactionDetected: Bool {
+        hasStatementMatch && !completion.isCompleted && !completion.isIgnored
+    }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            // Checkbox or locked icon
+        HStack(alignment: .center, spacing: 12) {
+            // Checkbox or locked icon (independent tap target).
             if completion.isIgnored {
                 Image(systemName: "lock.fill")
                     .font(.title2)
@@ -424,156 +431,50 @@ struct BenefitRow: View {
                 .buttonStyle(.plain)
             }
 
-            VStack(alignment: .leading, spacing: 4) {
-                HStack {
-                    Text(catalogBenefit.name)
-                        .font(.subheadline.weight(.semibold))
-                        .strikethrough(completion.isCompleted || completion.isIgnored, color: .secondary)
+            // Tapping the rest of the row opens the detail sheet.
+            Button {
+                showDetail = true
+            } label: {
+                HStack(spacing: 8) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack(spacing: 6) {
+                            Text(catalogBenefit.name)
+                                .font(.subheadline.weight(.semibold))
+                                .strikethrough(completion.isCompleted || completion.isIgnored, color: .secondary)
+                                .foregroundStyle(.primary)
+                            if transactionDetected {
+                                Image(systemName: "doc.text.magnifyingglass")
+                                    .font(.caption2)
+                                    .foregroundStyle(.orange)
+                            }
+                        }
+                        HStack(spacing: 6) {
+                            Text(cardName)
+                                .font(.caption)
+                                .foregroundStyle(Color.appCoral)
+                            if !completion.partialUsage.isEmpty {
+                                Text("$\(completion.partialUsage)/$\(Int(catalogBenefit.dollarAmount)) used")
+                                    .font(.caption2.weight(.semibold))
+                                    .foregroundStyle(Color.appGiraffe)
+                            }
+                        }
+                    }
+                    .opacity(completion.isIgnored ? 0.5 : 1.0)
+
                     Spacer()
+
                     if catalogBenefit.dollarAmount > 0 {
                         Text(catalogBenefit.dollarAmount, format: .currency(code: "USD"))
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(completion.hasAnyUsage ? Color.appLeaf : .secondary)
                     }
-                }
-                .opacity(completion.isIgnored ? 0.5 : 1.0)
-                
-                Text(cardName)
-                    .font(.caption)
-                    .foregroundStyle(Color.appCoral)
-                    .opacity(completion.isIgnored ? 0.5 : 1.0)
-                
-                Text(catalogBenefit.description)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .opacity(completion.isIgnored ? 0.5 : 1.0)
-
-                if hasStatementMatch && !completion.isCompleted && !completion.isIgnored {
-                    HStack(spacing: 4) {
-                        Image(systemName: "doc.text.magnifyingglass")
-                        Text("Transaction detected — did you use this?")
-                    }
-                    .font(.caption2)
-                    .foregroundStyle(.orange)
-                }
-
-                // Anniversary date editor for annual benefits
-                if completion.benefitPeriod == .annually && !completion.isIgnored {
-                    VStack(alignment: .leading, spacing: 6) {
-                        if let startDate = completion.benefitStartDate {
-                            HStack(spacing: 4) {
-                                Image(systemName: "calendar")
-                                    .font(.caption2)
-                                Text("Anniversary: \(startDate, style: .date)")
-                                    .font(.caption.weight(.semibold))
-                                    .foregroundStyle(.purple)
-                                
-                                Button {
-                                    completion.benefitStartDate = nil
-                                } label: {
-                                    Image(systemName: "xmark.circle.fill")
-                                        .font(.caption2)
-                                        .foregroundStyle(.secondary)
-                                }
-                                .buttonStyle(.plain)
-                                Spacer()
-                            }
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 4)
-                            .background(Color.purple.opacity(0.1))
-                            .cornerRadius(6)
-                        }
-                        
-                        Button {
-                            showAnniversaryDatePicker = true
-                        } label: {
-                            HStack(spacing: 4) {
-                                Image(systemName: completion.benefitStartDate == nil ? "plus.circle" : "pencil.circle")
-                                    .font(.caption2)
-                                Text(completion.benefitStartDate == nil ? "Set anniversary date" : "Edit anniversary date")
-                                    .font(.caption)
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 4)
-                            .background(Color.gray.opacity(0.1))
-                            .cornerRadius(6)
-                            .foregroundStyle(.secondary)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    .sheet(isPresented: $showAnniversaryDatePicker) {
-                        AnniversaryDatePickerView(
-                            completion: completion,
-                            isPresented: $showAnniversaryDatePicker
-                        )
-                    }
-                }
-
-                // Partial usage display and input
-                if catalogBenefit.dollarAmount > 0 && !completion.isIgnored {
-                    VStack(alignment: .leading, spacing: 6) {
-                        if !completion.partialUsage.isEmpty {
-                            HStack(spacing: 4) {
-                                Image(systemName: "square.and.pencil")
-                                    .font(.caption2)
-                                Text("Used: $\(completion.partialUsage)/$\(Int(catalogBenefit.dollarAmount))")
-                                    .font(.caption.weight(.semibold))
-                                    .foregroundStyle(Color.appGiraffe)
-                                
-                                Button {
-                                    completion.partialUsage = ""
-                                } label: {
-                                    Image(systemName: "xmark.circle.fill")
-                                        .font(.caption2)
-                                        .foregroundStyle(.secondary)
-                                }
-                                .buttonStyle(.plain)
-                                Spacer()
-                            }
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 4)
-                            .background(Color.appGiraffe.opacity(0.12))
-                            .cornerRadius(6)
-                        }
-                        
-                        Button {
-                            showPartialUsageInput = true
-                        } label: {
-                            HStack(spacing: 4) {
-                                Image(systemName: "plus.circle")
-                                    .font(.caption2)
-                                Text("Add partial usage")
-                                    .font(.caption)
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 4)
-                            .background(Color.gray.opacity(0.1))
-                            .cornerRadius(6)
-                            .foregroundStyle(.secondary)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    .sheet(isPresented: $showPartialUsageInput) {
-                        PartialUsageInputView(
-                            completion: completion,
-                            maxAmount: Int(catalogBenefit.dollarAmount),
-                            isPresented: $showPartialUsageInput
-                        )
-                    }
-                }
-
-                HStack(spacing: 4) {
-                    Image(systemName: "arrow.clockwise")
+                    Image(systemName: "chevron.right")
                         .font(.caption2)
-                    Text("Resets \(completion.resetDate, style: .date)")
-                        .font(.caption2)
+                        .foregroundStyle(.tertiary)
                 }
-                .foregroundStyle(.tertiary)
-                .opacity(completion.isIgnored ? 0.5 : 1.0)
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, 4)
@@ -592,6 +493,161 @@ struct BenefitRow: View {
                 )
             }
             .tint(completion.isIgnored ? Color.appCoral : Color.orange)
+        }
+        .sheet(isPresented: $showDetail) {
+            BenefitDetailSheet(
+                cardName: cardName,
+                catalogBenefit: catalogBenefit,
+                completion: completion,
+                hasStatementMatch: hasStatementMatch
+            )
+        }
+    }
+}
+
+// MARK: - Benefit Detail Sheet
+
+/// Full detail for one benefit — everything that used to live inline in the
+/// list row: description, mark-used, partial usage, anniversary (annual), reset
+/// date, and the ignore/track toggle.
+struct BenefitDetailSheet: View {
+    let cardName: String
+    let catalogBenefit: CatalogBenefit
+    @Bindable var completion: BenefitCompletion
+    var hasStatementMatch: Bool = false
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var showPartialUsageInput = false
+    @State private var showAnniversaryDatePicker = false
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(cardName)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(Color.appCoral)
+                        if catalogBenefit.dollarAmount > 0 {
+                            Text(catalogBenefit.dollarAmount, format: .currency(code: "USD"))
+                                .font(.title2.weight(.bold))
+                                .foregroundStyle(completion.hasAnyUsage ? Color.appLeaf : .primary)
+                        }
+                        Text(catalogBenefit.description)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if hasStatementMatch && !completion.isCompleted && !completion.isIgnored {
+                            Label("Transaction detected — did you use this?", systemImage: "doc.text.magnifyingglass")
+                                .font(.caption)
+                                .foregroundStyle(.orange)
+                        }
+                    }
+                    .padding(.vertical, 4)
+                }
+
+                if !completion.isIgnored {
+                    Section {
+                        Button {
+                            completion.isCompleted.toggle()
+                            completion.partialUsage = ""
+                        } label: {
+                            Label(
+                                completion.isCompleted ? "Marked used — tap to undo" : "Mark as used",
+                                systemImage: completion.isCompleted ? "checkmark.circle.fill" : "circle"
+                            )
+                            .foregroundStyle(completion.isCompleted ? Color.appLeaf : .primary)
+                        }
+
+                        if catalogBenefit.dollarAmount > 0 {
+                            if !completion.partialUsage.isEmpty {
+                                HStack {
+                                    Label("Used $\(completion.partialUsage)/$\(Int(catalogBenefit.dollarAmount))", systemImage: "square.and.pencil")
+                                        .font(.subheadline)
+                                        .foregroundStyle(Color.appGiraffe)
+                                    Spacer()
+                                    Button("Clear") { completion.partialUsage = "" }
+                                        .font(.caption)
+                                        .buttonStyle(.borderless)
+                                }
+                            }
+                            Button {
+                                showPartialUsageInput = true
+                            } label: {
+                                Label(
+                                    completion.partialUsage.isEmpty ? "Add partial usage" : "Edit partial usage",
+                                    systemImage: "plus.circle"
+                                )
+                            }
+                        }
+                    }
+                }
+
+                if completion.benefitPeriod == .annually && !completion.isIgnored {
+                    Section("Anniversary") {
+                        if let startDate = completion.benefitStartDate {
+                            HStack {
+                                Label(startDate.formatted(date: .abbreviated, time: .omitted), systemImage: "calendar")
+                                    .font(.subheadline)
+                                    .foregroundStyle(.purple)
+                                Spacer()
+                                Button("Clear") { completion.benefitStartDate = nil }
+                                    .font(.caption)
+                                    .buttonStyle(.borderless)
+                            }
+                        }
+                        Button {
+                            showAnniversaryDatePicker = true
+                        } label: {
+                            Label(
+                                completion.benefitStartDate == nil ? "Set anniversary date" : "Edit anniversary date",
+                                systemImage: completion.benefitStartDate == nil ? "plus.circle" : "pencil.circle"
+                            )
+                        }
+                    }
+                }
+
+                Section {
+                    HStack {
+                        Label("Resets", systemImage: "arrow.clockwise")
+                        Spacer()
+                        Text(completion.resetDate, style: .date)
+                            .foregroundStyle(.secondary)
+                    }
+                    .font(.subheadline)
+
+                    Button {
+                        withAnimation { completion.isIgnored.toggle() }
+                    } label: {
+                        Label(
+                            completion.isIgnored ? "Track this benefit" : "Ignore this benefit",
+                            systemImage: completion.isIgnored ? "bell" : "bell.slash"
+                        )
+                        .foregroundStyle(completion.isIgnored ? Color.appCoral : Color.orange)
+                    }
+                }
+            }
+            .navigationTitle(catalogBenefit.name)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                        .foregroundStyle(Color.appCoral)
+                }
+            }
+            .sheet(isPresented: $showPartialUsageInput) {
+                PartialUsageInputView(
+                    completion: completion,
+                    maxAmount: Int(catalogBenefit.dollarAmount),
+                    isPresented: $showPartialUsageInput
+                )
+            }
+            .sheet(isPresented: $showAnniversaryDatePicker) {
+                AnniversaryDatePickerView(
+                    completion: completion,
+                    isPresented: $showAnniversaryDatePicker
+                )
+            }
         }
     }
 }
