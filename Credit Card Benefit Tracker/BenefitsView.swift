@@ -324,53 +324,8 @@ struct BenefitsView: View {
         var cache: Set<String> = []
 
         for card in userCards {
-            guard !card.statements.isEmpty else { continue }
-            let allRows = card.statements.flatMap { $0.rows }
-
             for completion in card.completions {
-                guard !completion.isCompleted, !completion.isIgnored, completion.dollarAmount > 0 else { continue }
-
-                let periodDays: Double
-                switch completion.benefitPeriod {
-                case .monthly:      periodDays = 30
-                case .quarterly:    periodDays = 90
-                case .semiAnnually: periodDays = 180
-                case .annually:     periodDays = 365
-                }
-                let periodStart = completion.resetDate.addingTimeInterval(-periodDays * 86400)
-                let rows = allRows.filter { $0.transactionDate >= periodStart && $0.transactionDate < completion.resetDate }
-                guard !rows.isEmpty else { continue }
-
-                let nameLower = completion.benefitName.lowercased()
-                let descLower = completion.benefitDescription.lowercased()
-                let catalogBenefit = CreditCardCatalog.all
-                    .first(where: { $0.id == card.catalogCardID })?
-                    .benefits.first(where: { $0.name == completion.benefitName })
-
-                let matched = rows.contains { row in
-                    let txDesc = row.transactionDescription.lowercased()
-                    let txCat  = row.category
-                    if (nameLower.contains("uber") || descLower.contains("uber")) && txDesc.contains("uber") { return true }
-                    if (nameLower.contains("lyft") || descLower.contains("lyft")) && txDesc.contains("lyft") { return true }
-                    if nameLower.contains("dining") || descLower.contains("dining") || catalogBenefit?.category == .dining {
-                        if txCat == "Restaurants" { return true }
-                    }
-                    if nameLower.contains("airline") || nameLower.contains("flight") ||
-                       descLower.contains("airline") || descLower.contains("flight") ||
-                       catalogBenefit?.category == .travel {
-                        if txCat == "Flights" || txCat == "Airlines" { return true }
-                    }
-                    if (nameLower.contains("hotel") || nameLower.contains("resort") ||
-                        descLower.contains("hotel") || descLower.contains("resort")) && txCat == "Hotels" { return true }
-                    if (nameLower.contains("streaming") || descLower.contains("streaming")) && txCat == "Streaming" { return true }
-                    if (nameLower.contains("grocery") || nameLower.contains("supermarket") ||
-                        descLower.contains("grocery") || descLower.contains("supermarket")) && txCat == "Supermarkets" { return true }
-                    if (nameLower.contains("gas") || descLower.contains("gas")) && txCat == "Gas Stations" { return true }
-                    if (nameLower.contains("transit") || nameLower.contains("commut") ||
-                        descLower.contains("transit") || descLower.contains("commut")) && txCat == "Transit" { return true }
-                    return false
-                }
-                if matched {
+                if StatementBenefitMatcher.hasMatch(card: card, completion: completion) {
                     cache.insert("\(card.catalogCardID)|\(completion.benefitName)")
                 }
             }

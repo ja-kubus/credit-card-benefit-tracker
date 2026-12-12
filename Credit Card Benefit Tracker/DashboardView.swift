@@ -1113,6 +1113,15 @@ struct OverviewCardDetailSheet: View {
                                         Text(s.text)
                                             .font(.caption)
                                             .foregroundStyle(s.color)
+                                        if let comp = pair.completion,
+                                           StatementBenefitMatcher.hasMatch(card: card, completion: comp) {
+                                            HStack(spacing: 4) {
+                                                Image(systemName: "doc.text.magnifyingglass")
+                                                Text("Transaction detected — did you use this?")
+                                            }
+                                            .font(.caption2)
+                                            .foregroundStyle(.orange)
+                                        }
                                     }
                                     Spacer()
                                     Text(pair.benefit.dollarAmount, format: .currency(code: "USD").precision(.fractionLength(0)))

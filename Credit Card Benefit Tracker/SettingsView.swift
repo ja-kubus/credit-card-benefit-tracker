@@ -174,6 +174,11 @@ struct SettingsView: View {
                     .background(totalMissed > 0 ? Color.red : Color.gray)
                     .cornerRadius(6)
                 }
+                // Borderless so each row's badge keeps its own tap target —
+                // without this, a Form row collapses taps to a single button
+                // action (the last card defined), so every badge opened the
+                // wrong card's sheet.
+                .buttonStyle(.borderless)
                 
                 Toggle("", isOn: Binding(
                     get: { card.notificationsEnabled },
