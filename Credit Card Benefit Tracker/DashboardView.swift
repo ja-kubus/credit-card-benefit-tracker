@@ -93,41 +93,30 @@ struct PortfolioOverviewView: View {
                 .cornerRadius(16)
                 .padding(.horizontal)
 
-                // MARK: Benefit-period selector
-                VStack(alignment: .leading, spacing: 6) {
+                // MARK: Benefit-period selector (compact chip; matches Benefits).
+                // The recoup toggles moved to the toolbar "Options" menu to
+                // declutter this screen.
+                HStack {
                     Text("Benefit period")
                         .font(.subheadline.weight(.semibold))
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    Picker("Benefit period", selection: $overviewPeriod) {
-                        ForEach(BenefitPeriod.allCases, id: \.self) { period in
-                            Text(period.rawValue).tag(period)
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Menu {
+                        Picker("Benefit period", selection: $overviewPeriod) {
+                            ForEach(BenefitPeriod.allCases, id: \.self) { period in
+                                Text(period.rawValue).tag(period)
+                            }
+                        }
+                    } label: {
+                        HStack(spacing: 4) {
+                            Text(overviewPeriod.rawValue)
+                                .font(.subheadline)
+                                .foregroundStyle(Color.appCoral)
+                            Image(systemName: "chevron.down")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.secondary)
                         }
                     }
-                    .pickerStyle(.segmented)
-                    Text("Tap a card to see the benefits that make up its \(periodLabel(overviewPeriod)) value.")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                }
-                .padding(.horizontal)
-
-                // MARK: Recoup contributors toggle row
-                HStack(spacing: 16) {
-                    recoupToggle(title: "Benefits Usage", isOn: includeBenefitsUsage) {
-                        includeBenefitsUsage.toggle()
-                    }
-                    recoupToggle(title: "Points from Spend", isOn: includePointsUsage) {
-                        includePointsUsage.toggle()
-                    }
-                    Spacer()
-                }
-                .padding(.horizontal)
-
-                // MARK: Hide no-fee cards toggle
-                HStack {
-                    recoupToggle(title: "Hide no-fee cards", isOn: hideNoFeeCards) {
-                        hideNoFeeCards.toggle()
-                    }
-                    Spacer()
                 }
                 .padding(.horizontal)
 
@@ -257,6 +246,21 @@ struct PortfolioOverviewView: View {
                 periodLabel: periodLabel(overviewPeriod)
             )
         }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    Section("Count toward fee recoup") {
+                        Toggle("Benefits usage", isOn: $includeBenefitsUsage)
+                        Toggle("Points from spend", isOn: $includePointsUsage)
+                    }
+                    Divider()
+                    Toggle("Hide no-fee cards", isOn: $hideNoFeeCards)
+                } label: {
+                    Image(systemName: "slider.horizontal.3")
+                        .foregroundStyle(Color.appCoral)
+                }
+            }
+        }
     }
 
     // MARK: - Helpers
@@ -363,19 +367,6 @@ struct PortfolioOverviewView: View {
     }
 
     /// Compact SF-Symbol checkbox used to toggle recoup contributors.
-    private func recoupToggle(title: String, isOn: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 5) {
-                Image(systemName: isOn ? "checkmark.square.fill" : "square")
-                    .foregroundStyle(isOn ? Color.appCoral : Color.secondary)
-                Text(title)
-                    .font(.caption)
-                    .foregroundStyle(.primary)
-            }
-        }
-        .buttonStyle(.plain)
-    }
-
     /// Builds a caption like "Benefits $120 + Points $85 + Prior $50" from active,
     /// non-zero contributors.
     private func recoupBreakdown(benefits: Double?, points: Double?, prior: Double) -> String {

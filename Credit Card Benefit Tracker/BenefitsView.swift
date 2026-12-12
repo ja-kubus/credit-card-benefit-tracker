@@ -226,13 +226,31 @@ struct BenefitsView: View {
         )
     }
 
+    // Compact period chip (replaces a full segmented bar) — matches the
+    // "Filter by Card" chip so the header reads as one row of controls.
     private var periodPicker: some View {
-        Picker("Period", selection: $selectedPeriod) {
-            ForEach(BenefitPeriod.allCases, id: \.self) { period in
-                Text(period.rawValue).tag(period)
+        HStack {
+            Text("Period")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.secondary)
+            Spacer()
+            Menu {
+                Picker("Period", selection: $selectedPeriod) {
+                    ForEach(BenefitPeriod.allCases, id: \.self) { period in
+                        Text(period.rawValue).tag(period)
+                    }
+                }
+            } label: {
+                HStack(spacing: 4) {
+                    Text(selectedPeriod.rawValue)
+                        .font(.subheadline)
+                        .foregroundStyle(Color.appCoral)
+                    Image(systemName: "chevron.down")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                }
             }
         }
-        .pickerStyle(.segmented)
     }
 
     // MARK: - Benefits List

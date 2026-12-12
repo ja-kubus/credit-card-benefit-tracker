@@ -14,7 +14,6 @@ struct SettingsView: View {
     @Query private var userCards: [UserCard]
     @State private var showTutorial = false
     @State private var showPaywall = false
-    @State private var selectedCardForMissed: UserCard? = nil
 @AppStorage("hasCompletedTutorial") private var hasCompletedTutorial = false
     @AppStorage("isRedoingTutorial") private var isRedoingTutorial = false
     
@@ -49,11 +48,22 @@ struct SettingsView: View {
                 }
 
                 Section("Notifications") {
-                    Text("Note: 'Missed' refers to benefits that were not completed before the end of their respective periods.")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.tertiary)
-                        .padding(.top, 2)
-                    notificationsSection
+                    Toggle("Enable Notifications", isOn: Binding(
+                        get: { !userCards.isEmpty && userCards.allSatisfy { $0.notificationsEnabled } },
+                        set: { newValue in
+                            for card in userCards {
+                                card.notificationsEnabled = newValue
+                            }
+                            NotificationScheduler.scheduleAll(userCards: userCards)
+                        }
+                    ))
+                    if !userCards.isEmpty {
+                        NavigationLink {
+                            CardNotificationSettingsView(userCards: userCards)
+                        } label: {
+                            Label("Notifications by Card", systemImage: "bell.badge")
+                        }
+                    }
                 }
                 
                 Section("Missed Benefits") {
@@ -79,71 +89,47 @@ struct SettingsView: View {
             .sheet(isPresented: $showTutorial) {
                 TutorialView()
             }
-            .sheet(item: $selectedCardForMissed) { card in
-                MissedBenefitsSheet(card: card)
-            }
             .sheet(isPresented: $showPaywall) {
                 PaywallView()
             }
         }
     }
     
-    private var notificationsSection: some View {
-        VStack(spacing: 16) {
-            // Master toggle for all notifications
-            Toggle("Enable Notifications", isOn: Binding(
-                get: { !userCards.isEmpty && userCards.allSatisfy { $0.notificationsEnabled } },
-                set: { newValue in
-                    for card in userCards {
-                        card.notificationsEnabled = newValue
-                    }
-                    NotificationScheduler.scheduleAll(userCards: userCards)
+}
+
+// MARK: - Per-card notification settings
+
+/// Per-card notification toggles and "Missed" badges, moved off the main
+/// Settings screen into its own page to reduce clutter there.
+struct CardNotificationSettingsView: View {
+    let userCards: [UserCard]
+    @State private var selectedCardForMissed: UserCard? = nil
+
+    var body: some View {
+        List {
+            Section {
+                ForEach(userCards) { card in
+                    cardNotificationRow(card: card)
                 }
-            ))
-            
-            if !userCards.isEmpty {
-                Divider()
-                
-                Text("Notifications by Card")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                
-                // Per-card notification toggles
-                VStack(spacing: 12) {
-                    ForEach(userCards) { card in
-                        cardNotificationRow(card: card)
-                    }
+            } footer: {
+                VStack(alignment: .leading, spacing: 8) {
+                    Label("1st notification at the start of each benefit period", systemImage: "bell.fill")
+                    Label("2nd notification in the last 25% of the period if a benefit is still uncompleted", systemImage: "bell.and.waveform.fill")
+                    Label("A 'Missed' badge counts benefits not completed before their period ended — tap it to review.", systemImage: "exclamationmark.circle")
                 }
-            }
-            
-            Text("Notifications:")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .padding(.top, 8)
-            
-            VStack(alignment: .leading, spacing: 8) {
-                Label(
-                    "1st notification at the start of each benefit period",
-                    systemImage: "bell.fill"
-                )
                 .font(.caption)
-                .foregroundStyle(.secondary)
-                
-                Label(
-                    "2nd notification in the last 25% of the period if benefit uncompleted",
-                    systemImage: "bell.and.waveform.fill"
-                )
-                .font(.caption)
-                .foregroundStyle(.secondary)
             }
-            .padding(.top, 4)
         }
-        .padding(.vertical, 8)
+        .navigationTitle("Notifications by Card")
+        .navigationBarTitleDisplayMode(.inline)
+        .sheet(item: $selectedCardForMissed) { card in
+            MissedBenefitsSheet(card: card)
+        }
     }
-    
+
     private func cardNotificationRow(card: UserCard) -> some View {
         let totalMissed = card.completions.reduce(0) { $0 + $1.missedCount }
-        
+
         return HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(card.name)
@@ -152,9 +138,9 @@ struct SettingsView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-            
+
             Spacer()
-            
+
             // Fixed-width container for badge and toggle
             HStack(spacing: 20) {
                 // Missed count badge (tappable)
@@ -175,11 +161,10 @@ struct SettingsView: View {
                     .cornerRadius(6)
                 }
                 // Borderless so each row's badge keeps its own tap target —
-                // without this, a Form row collapses taps to a single button
-                // action (the last card defined), so every badge opened the
-                // wrong card's sheet.
+                // without this, a List row collapses taps to a single button
+                // action (the last card defined), opening the wrong card's sheet.
                 .buttonStyle(.borderless)
-                
+
                 Toggle("", isOn: Binding(
                     get: { card.notificationsEnabled },
                     set: { newValue in
