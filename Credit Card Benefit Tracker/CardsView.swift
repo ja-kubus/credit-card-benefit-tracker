@@ -67,110 +67,74 @@ struct CardsView: View {
             .navigationTitle("My Wallet")
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    HStack(spacing: 12) {
-                        // Accordion view button
-                        Button {
-                            withAnimation(.easeInOut(duration: 0.3)) {
-                                viewMode = .accordion
-                            }
-                        } label: {
-                            Image(systemName: "square.stack.fill")
-                                .font(.system(size: 16, weight: .semibold))
-                                .foregroundStyle(viewMode == .accordion ? .white : .gray)
-                                .frame(width: 32, height: 32)
-                                .background(viewMode == .accordion ? Color.appCoral : Color.gray.opacity(0.2))
-                                .clipShape(Circle())
+                    // Single toggle swaps between the stacked and grid layouts
+                    // (was two always-on circular buttons).
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.3)) {
+                            viewMode = (viewMode == .accordion) ? .grid : .accordion
                         }
-
-                        // Grid view button
-                        Button {
-                            withAnimation(.easeInOut(duration: 0.3)) {
-                                viewMode = .grid
-                            }
-                        } label: {
-                            Image(systemName: "square.grid.2x2.fill")
-                                .font(.system(size: 16, weight: .semibold))
-                                .foregroundStyle(viewMode == .grid ? .white : .gray)
-                                .frame(width: 32, height: 32)
-                                .background(viewMode == .grid ? Color.appCoral : Color.gray.opacity(0.2))
-                                .clipShape(Circle())
-                        }
-                        .reportSpotlightFrame("gridToggle")
+                    } label: {
+                        Image(systemName: viewMode == .accordion ? "square.grid.2x2.fill" : "square.stack.fill")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundStyle(Color.appCoral)
+                            .frame(width: 32, height: 32)
+                            .background(Color.appCoral.opacity(0.15))
+                            .clipShape(Circle())
                     }
+                    .accessibilityLabel(viewMode == .accordion ? "Switch to grid view" : "Switch to stacked view")
+                    .reportSpotlightFrame("gridToggle")
                 }
 
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    if viewMode == .grid {
-                        if isDeleting {
-                            // Confirm / Cancel row
-                            HStack(spacing: 16) {
-                                Button("Cancel") {
-                                    withAnimation { exitDeletionMode() }
-                                }
-                                .foregroundStyle(.secondary)
-
-                                Button {
-                                    if !selectedForDeletion.isEmpty {
-                                        showBulkDeleteAlert = true
-                                    }
-                                } label: {
-                                    Text("Delete")
-                                        .fontWeight(.semibold)
-                                        .foregroundStyle(selectedForDeletion.isEmpty ? AnyShapeStyle(.secondary) : AnyShapeStyle(Color.red))
-                                }
-                                .disabled(selectedForDeletion.isEmpty)
+                    if viewMode == .grid && isDeleting {
+                        // Confirm / Cancel row for multi-select delete
+                        HStack(spacing: 16) {
+                            Button("Cancel") {
+                                withAnimation { exitDeletionMode() }
                             }
-                        } else {
-                            HStack(spacing: 16) {
-                                if !userCards.isEmpty {
-                                    hideNoFeeMenu
-                                }
+                            .foregroundStyle(.secondary)
 
-                                if !userCards.isEmpty {
+                            Button {
+                                if !selectedForDeletion.isEmpty {
+                                    showBulkDeleteAlert = true
+                                }
+                            } label: {
+                                Text("Delete")
+                                    .fontWeight(.semibold)
+                                    .foregroundStyle(selectedForDeletion.isEmpty ? AnyShapeStyle(.secondary) : AnyShapeStyle(Color.red))
+                            }
+                            .disabled(selectedForDeletion.isEmpty)
+                        }
+                    } else {
+                        HStack(spacing: 16) {
+                            if !userCards.isEmpty {
+                                // Overflow menu: display + statement + delete-mode,
+                                // so only "+" stays as a standalone button.
+                                Menu {
+                                    Toggle(isOn: $hideNoFeeCards) {
+                                        Label("Hide no-fee cards", systemImage: "creditcard")
+                                    }
+                                    .tint(Color.appCoral)
+
                                     Button {
                                         showStatementUpload = true
                                     } label: {
-                                        Image(systemName: "arrow.up.doc")
-                                            .fontWeight(.semibold)
+                                        Label("Upload statement", systemImage: "arrow.up.doc")
                                     }
-                                    .foregroundStyle(Color.appCoral)
-                                    .reportSpotlightFrame("upload")
-                                }
 
-                                if !userCards.isEmpty {
-                                    Button {
-                                        withAnimation { isDeleting = true }
+                                    Button(role: .destructive) {
+                                        withAnimation {
+                                            viewMode = .grid
+                                            isDeleting = true
+                                        }
                                     } label: {
-                                        Image(systemName: "trash")
-                                            .fontWeight(.semibold)
+                                        Label("Select cards to delete", systemImage: "trash")
                                     }
-                                    .foregroundStyle(.red)
-                                }
-
-                                Button {
-                                    showingAddCard = true
                                 } label: {
-                                    Image(systemName: "plus")
+                                    Image(systemName: "ellipsis.circle")
                                         .fontWeight(.semibold)
+                                        .foregroundStyle(hideNoFeeCards ? Color.appCoral : Color.primary)
                                 }
-                                .reportSpotlightFrame("addCard")
-                            }
-                        }
-                    } else {
-                        // Accordion view buttons
-                        HStack(spacing: 16) {
-                            if !userCards.isEmpty {
-                                hideNoFeeMenu
-                            }
-
-                            if !userCards.isEmpty {
-                                Button {
-                                    showStatementUpload = true
-                                } label: {
-                                    Image(systemName: "arrow.up.doc")
-                                        .fontWeight(.semibold)
-                                }
-                                .foregroundStyle(Color.appCoral)
                                 .reportSpotlightFrame("upload")
                             }
 
@@ -238,20 +202,6 @@ struct CardsView: View {
                 .padding(.horizontal, 40)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-
-    /// Toolbar menu holding wallet display options (hide no-fee cards).
-    private var hideNoFeeMenu: some View {
-        Menu {
-            Toggle(isOn: $hideNoFeeCards) {
-                Label("Hide no-fee cards", systemImage: "creditcard")
-            }
-            .tint(Color.appCoral)
-        } label: {
-            Image(systemName: "line.3.horizontal.decrease.circle")
-                .fontWeight(.semibold)
-                .foregroundStyle(hideNoFeeCards ? Color.appCoral : Color.primary)
-        }
     }
 
     private var accordionView: some View {

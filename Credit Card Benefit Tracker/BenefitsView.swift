@@ -19,7 +19,8 @@ struct BenefitsView: View {
     @State private var expandedCategories: Set<BenefitCategory> = []
     @State private var selectedCardIds: Set<PersistentIdentifier> = []
     @State private var showCardFilter = false
-    @State private var searchText = ""
+    // Search is driven from the Value tab's control row (DashboardView).
+    @Binding var searchText: String
     // Precomputed statement match cache: "cardCatalogID|benefitName" -> Bool
     @State private var statementMatchCache: Set<String> = []
 
@@ -73,38 +74,14 @@ struct BenefitsView: View {
 
     var body: some View {
             VStack(spacing: 0) {
-                // Card filtering dropdown
-                VStack(spacing: 12) {
-                    HStack {
-                        Text("Filter by Card")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(.secondary)
-                        
-                        Spacer()
-                        
-                        Button {
-                            showCardFilter = true
-                        } label: {
-                            HStack {
-                                let selectedCount = selectedCardIds.isEmpty ? userCards.count : selectedCardIds.count
-                                let totalCount = userCards.count
-                                Text("\(selectedCount) of \(totalCount) cards")
-                                    .font(.subheadline)
-                                    .foregroundStyle(Color.appCoral)
-                                
-                                Image(systemName: "chevron.down")
-                                    .font(.caption.weight(.semibold))
-                                    .foregroundStyle(.secondary)
-                            }
-                        }
-                    }
+                // Card filter + period on a single compact row of chips.
+                filterAndPeriodRow
                     .padding(.horizontal)
-                }
-                .padding(.vertical, 12)
-                .background(Color(.secondarySystemGroupedBackground))
-                .sheet(isPresented: $showCardFilter) {
-                    CardFilterSheet(selectedCardIds: $selectedCardIds, userCards: userCards, isPresented: $showCardFilter)
-                }
+                    .padding(.vertical, 10)
+                    .background(Color(.secondarySystemGroupedBackground))
+                    .sheet(isPresented: $showCardFilter) {
+                        CardFilterSheet(selectedCardIds: $selectedCardIds, userCards: userCards, isPresented: $showCardFilter)
+                    }
 
                 expiringSoonStrip
 
@@ -114,16 +91,11 @@ struct BenefitsView: View {
                         .padding(.top, 8)
                 }
 
-                periodPicker
-                    .padding(.horizontal)
-                    .padding(.top, 8)
-
                 Divider().padding(.top, 8)
 
                 benefitsList
             }
             .navigationTitle("Benefits")
-            .searchable(text: $searchText, prompt: "Search benefits...")
             .onAppear {
                 ensureCompletionsExist()
                 resetExpiredCompletions()
@@ -226,14 +198,24 @@ struct BenefitsView: View {
         )
     }
 
-    // Compact period chip (replaces a full segmented bar) — matches the
-    // "Filter by Card" chip so the header reads as one row of controls.
-    private var periodPicker: some View {
-        HStack {
-            Text("Period")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.secondary)
+    // Card filter and period as two compact chips sharing one row.
+    private var filterAndPeriodRow: some View {
+        HStack(spacing: 12) {
+            Button {
+                showCardFilter = true
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: "creditcard")
+                    let selectedCount = selectedCardIds.isEmpty ? userCards.count : selectedCardIds.count
+                    Text("\(selectedCount) of \(userCards.count)")
+                    Image(systemName: "chevron.down").font(.caption2)
+                }
+                .font(.subheadline)
+                .foregroundStyle(Color.appCoral)
+            }
+
             Spacer()
+
             Menu {
                 Picker("Period", selection: $selectedPeriod) {
                     ForEach(BenefitPeriod.allCases, id: \.self) { period in
@@ -243,12 +225,10 @@ struct BenefitsView: View {
             } label: {
                 HStack(spacing: 4) {
                     Text(selectedPeriod.rawValue)
-                        .font(.subheadline)
-                        .foregroundStyle(Color.appCoral)
-                    Image(systemName: "chevron.down")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
+                    Image(systemName: "chevron.down").font(.caption2)
                 }
+                .font(.subheadline)
+                .foregroundStyle(Color.appCoral)
             }
         }
     }
@@ -913,6 +893,6 @@ struct CardFilterSheet: View {
 }
 
 #Preview {
-    BenefitsView()
+    BenefitsView(searchText: .constant(""))
         .modelContainer(for: [UserCard.self, BenefitCompletion.self], inMemory: true)
 }

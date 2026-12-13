@@ -16,26 +16,21 @@ struct DashboardView: View {
     }
 
     @State private var selectedTab: DashboardTab = .benefits
+    @State private var searchText = ""
+    @State private var isSearching = false
+    @FocusState private var searchFocused: Bool
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                Picker("View", selection: $selectedTab) {
-                    ForEach(DashboardTab.allCases, id: \.self) { tab in
-                        Text(tab.rawValue).tag(tab)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .padding(.horizontal)
-                .padding(.vertical, 8)
-                .background(Color(.systemGroupedBackground))
+                controlRow
 
                 switch selectedTab {
                 case .overview:
                     PortfolioOverviewView()
                         .background(Color(.systemGroupedBackground))
                 case .benefits:
-                    BenefitsView()
+                    BenefitsView(searchText: $searchText)
                 case .spending:
                     SpendingBreakdownView()
                         .background(Color(.systemGroupedBackground))
@@ -43,7 +38,72 @@ struct DashboardView: View {
             }
             .navigationTitle("Value")
             .navigationBarTitleDisplayMode(.inline)
+            .onChange(of: selectedTab) { _, newValue in
+                // Search only applies to Benefits; leaving it cancels search.
+                if newValue != .benefits {
+                    isSearching = false
+                    searchText = ""
+                }
+            }
         }
+    }
+
+    // The three-way view picker and the search affordance share one row. The
+    // search collapses to just an icon until the user taps it, then expands to
+    // a field (replacing the picker) so it isn't permanent chrome.
+    private var controlRow: some View {
+        HStack(spacing: 8) {
+            if isSearching && selectedTab == .benefits {
+                HStack(spacing: 6) {
+                    Image(systemName: "magnifyingglass")
+                        .foregroundStyle(.secondary)
+                    TextField("Search benefits…", text: $searchText)
+                        .textFieldStyle(.plain)
+                        .submitLabel(.search)
+                        .focused($searchFocused)
+                    if !searchText.isEmpty {
+                        Button {
+                            searchText = ""
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .foregroundStyle(.secondary)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 7)
+                .background(Color(.tertiarySystemFill))
+                .clipShape(Capsule())
+
+                Button("Cancel") {
+                    withAnimation { isSearching = false }
+                    searchText = ""
+                }
+                .foregroundStyle(Color.appCoral)
+            } else {
+                Picker("View", selection: $selectedTab) {
+                    ForEach(DashboardTab.allCases, id: \.self) { tab in
+                        Text(tab.rawValue).tag(tab)
+                    }
+                }
+                .pickerStyle(.segmented)
+
+                if selectedTab == .benefits {
+                    Button {
+                        withAnimation { isSearching = true }
+                        searchFocused = true
+                    } label: {
+                        Image(systemName: "magnifyingglass")
+                            .font(.body.weight(.semibold))
+                            .foregroundStyle(Color.appCoral)
+                    }
+                }
+            }
+        }
+        .padding(.horizontal)
+        .padding(.vertical, 8)
+        .background(Color(.systemGroupedBackground))
     }
 }
 

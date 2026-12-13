@@ -371,6 +371,9 @@ struct CardRecommendationEngine {
 struct RecommendationsView: View {
     @Query private var userCards: [UserCard]
     @State private var excludePortalRates = false
+    // Categories whose runner-up cards are revealed; collapsed by default so each
+    // category shows just its winner.
+    @State private var expandedCategories: Set<SpendingCategory> = []
 
     var body: some View {
         NavigationStack {
@@ -397,7 +400,7 @@ struct RecommendationsView: View {
                         Text("Exclude restricted rates")
                             .font(.subheadline)
                             .fontWeight(.semibold)
-                        Text("Hide rates that require a travel portal or a specific loyalty program (e.g. Hilton stays, United flights). Shows what you'd earn booking freely.")
+                        Text("Hide rates that need a travel portal or specific loyalty program.")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -469,32 +472,56 @@ struct RecommendationsView: View {
 
             let runnerUps = Array(results.dropFirst().prefix(2))
             if !runnerUps.isEmpty {
-                Divider()
-                    .padding(.vertical, 2)
-                ForEach(runnerUps.indices, id: \.self) { idx in
-                    let r = runnerUps[idx]
-                    HStack {
-                        Text(r.card.name)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                        if let note = r.portalNote {
-                            let isPortal = note.lowercased().contains("travel") || note.lowercased().contains("portal")
-                            HStack(spacing: 2) {
-                                Image(systemName: isPortal ? "building.columns" : "star.circle")
-                                Text(isPortal ? "portal" : "loyalty")
+                if expandedCategories.contains(category) {
+                    Divider()
+                        .padding(.vertical, 2)
+                    ForEach(runnerUps.indices, id: \.self) { idx in
+                        let r = runnerUps[idx]
+                        HStack {
+                            Text(r.card.name)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                            if let note = r.portalNote {
+                                let isPortal = note.lowercased().contains("travel") || note.lowercased().contains("portal")
+                                HStack(spacing: 2) {
+                                    Image(systemName: isPortal ? "building.columns" : "star.circle")
+                                    Text(isPortal ? "portal" : "loyalty")
+                                }
+                                .font(.caption2)
+                                .fontWeight(.semibold)
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 2)
+                                .background(Color.appGiraffe.opacity(0.2), in: Capsule())
+                                .foregroundStyle(Color.appGiraffe)
                             }
-                            .font(.caption2)
-                            .fontWeight(.semibold)
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                            .background(Color.appGiraffe.opacity(0.2), in: Capsule())
-                            .foregroundStyle(Color.appGiraffe)
+                            Spacer()
+                            Text(String(format: "%@ · %.1f%% return", multiplierString(r.multiplier), r.effectiveReturnPct * 100))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
                         }
-                        Spacer()
-                        Text(String(format: "%@ · %.1f%% return", multiplierString(r.multiplier), r.effectiveReturnPct * 100))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
                     }
+                    Button {
+                        withAnimation { _ = expandedCategories.remove(category) }
+                    } label: {
+                        Label("Hide alternatives", systemImage: "chevron.up")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(Color.appCoral)
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.top, 2)
+                } else {
+                    Button {
+                        withAnimation { _ = expandedCategories.insert(category) }
+                    } label: {
+                        HStack(spacing: 4) {
+                            Text("\(runnerUps.count) more card\(runnerUps.count == 1 ? "" : "s")")
+                            Image(systemName: "chevron.down")
+                        }
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(Color.appCoral)
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.top, 2)
                 }
             }
         }
