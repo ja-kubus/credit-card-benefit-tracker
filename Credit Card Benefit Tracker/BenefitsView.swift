@@ -74,15 +74,6 @@ struct BenefitsView: View {
 
     var body: some View {
             VStack(spacing: 0) {
-                // Card filter + period on a single compact row of chips.
-                filterAndPeriodRow
-                    .padding(.horizontal)
-                    .padding(.vertical, 10)
-                    .background(Color(.secondarySystemGroupedBackground))
-                    .sheet(isPresented: $showCardFilter) {
-                        CardFilterSheet(selectedCardIds: $selectedCardIds, userCards: userCards, isPresented: $showCardFilter)
-                    }
-
                 expiringSoonStrip
 
                 if totalValueRemaining > 0 {
@@ -96,6 +87,14 @@ struct BenefitsView: View {
                 benefitsList
             }
             .navigationTitle("Benefits")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    benefitsFilterMenu
+                }
+            }
+            .sheet(isPresented: $showCardFilter) {
+                CardFilterSheet(selectedCardIds: $selectedCardIds, userCards: userCards, isPresented: $showCardFilter)
+            }
             .onAppear {
                 ensureCompletionsExist()
                 resetExpiredCompletions()
@@ -198,39 +197,37 @@ struct BenefitsView: View {
         )
     }
 
-    // Card filter and period as two compact chips sharing one row.
-    private var filterAndPeriodRow: some View {
-        HStack(spacing: 12) {
+    // Card filter + benefit period behind a single nav-bar filter button,
+    // mirroring the Wallet screen's filter control.
+    private var benefitsFilterMenu: some View {
+        Menu {
+            Picker("Period", selection: $selectedPeriod) {
+                ForEach(BenefitPeriod.allCases, id: \.self) { period in
+                    Text(period.rawValue).tag(period)
+                }
+            }
+            Divider()
             Button {
                 showCardFilter = true
             } label: {
-                HStack(spacing: 4) {
-                    Image(systemName: "creditcard")
-                    let selectedCount = selectedCardIds.isEmpty ? userCards.count : selectedCardIds.count
-                    Text("\(selectedCount) of \(userCards.count)")
-                    Image(systemName: "chevron.down").font(.caption2)
-                }
-                .font(.subheadline)
-                .foregroundStyle(Color.appCoral)
+                Label(cardFilterLabel, systemImage: "creditcard")
             }
-
-            Spacer()
-
-            Menu {
-                Picker("Period", selection: $selectedPeriod) {
-                    ForEach(BenefitPeriod.allCases, id: \.self) { period in
-                        Text(period.rawValue).tag(period)
-                    }
-                }
-            } label: {
-                HStack(spacing: 4) {
-                    Text(selectedPeriod.rawValue)
-                    Image(systemName: "chevron.down").font(.caption2)
-                }
-                .font(.subheadline)
+        } label: {
+            Image(systemName: isFilterActive ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+                .fontWeight(.semibold)
                 .foregroundStyle(Color.appCoral)
-            }
         }
+    }
+
+    private var cardFilterLabel: String {
+        let selectedCount = selectedCardIds.isEmpty ? userCards.count : selectedCardIds.count
+        return "Cards: \(selectedCount) of \(userCards.count)"
+    }
+
+    // Filled icon signals a non-default filter (card subset or non-monthly period).
+    private var isFilterActive: Bool {
+        let cardSubset = !selectedCardIds.isEmpty && selectedCardIds.count < userCards.count
+        return cardSubset || selectedPeriod != .monthly
     }
 
     // MARK: - Benefits List

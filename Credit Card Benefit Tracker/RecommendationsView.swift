@@ -371,9 +371,8 @@ struct CardRecommendationEngine {
 struct RecommendationsView: View {
     @Query private var userCards: [UserCard]
     @State private var excludePortalRates = false
-    // Categories whose runner-up cards are revealed; collapsed by default so each
-    // category shows just its winner.
-    @State private var expandedCategories: Set<SpendingCategory> = []
+    // Tapping a category tile opens its full ranking (winner + runner-ups).
+    @State private var detailSelection: CategorySelection?
 
     var body: some View {
         NavigationStack {
@@ -393,8 +392,8 @@ struct RecommendationsView: View {
     }
 
     private var cardList: some View {
-        List {
-            Section {
+        ScrollView {
+            VStack(spacing: 16) {
                 Toggle(isOn: $excludePortalRates) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Exclude restricted rates")
@@ -406,126 +405,94 @@ struct RecommendationsView: View {
                     }
                 }
                 .tint(Color.appCoral)
-            }
+                .padding(12)
+                .background(RoundedRectangle(cornerRadius: 14).fill(Color(.secondarySystemGroupedBackground)))
 
-            ForEach(SpendingCategory.allCases, id: \.self) { category in
-                let results = CardRecommendationEngine.bestCards(for: category, from: userCards, excludePortal: excludePortalRates)
-                if !results.isEmpty {
-                    Section {
-                        categoryRows(for: category, results: results)
-                    } header: {
-                        Label(category.rawValue, systemImage: category.systemImage)
-                            .font(.subheadline)
-                            .fontWeight(.semibold)
-                            .textCase(nil)
+                // Two category tiles per row (square-ish) instead of one
+                // full-width section each.
+                LazyVGrid(
+                    columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)],
+                    spacing: 12
+                ) {
+                    ForEach(SpendingCategory.allCases, id: \.self) { category in
+                        let results = CardRecommendationEngine.bestCards(for: category, from: userCards, excludePortal: excludePortalRates)
+                        if !results.isEmpty {
+                            categoryTile(for: category, results: results)
+                        }
                     }
                 }
-            }
 
-            Section {
                 Text("Point values are estimates based on typical transfer partner redemptions. Hilton/IHG points are worth less per point than Amex/Chase points. Cash back values are exact.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
-            } header: {
-                Text("About Point Valuations")
-                    .font(.subheadline)
-                    .fontWeight(.semibold)
-                    .textCase(nil)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, 4)
             }
+            .padding(16)
+        }
+        .background(Color(.systemGroupedBackground))
+        .sheet(item: $detailSelection) { sel in
+            CategoryRankingSheet(
+                category: sel.category,
+                results: CardRecommendationEngine.bestCards(for: sel.category, from: userCards, excludePortal: excludePortalRates),
+                multiplierText: multiplierString
+            )
         }
     }
 
-    @ViewBuilder
-    private func categoryRows(for category: SpendingCategory, results: [CardRecommendationEngine.CardResult]) -> some View {
+    private func categoryTile(for category: SpendingCategory, results: [CardRecommendationEngine.CardResult]) -> some View {
         let top = results[0]
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(top.card.name)
-                        .font(.body)
-                        .fontWeight(.semibold)
-                    Text(top.card.issuer)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+        let extra = max(0, results.count - 1)
+        return Button {
+            detailSelection = CategorySelection(category: category)
+        } label: {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 6) {
+                    Image(systemName: category.systemImage)
+                        .foregroundStyle(Color.appCoral)
+                    Text(category.rawValue)
+                        .font(.subheadline.weight(.semibold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                 }
-                Spacer()
-                VStack(alignment: .trailing, spacing: 2) {
+
+                Spacer(minLength: 4)
+
+                Text(top.card.name)
+                    .font(.callout.weight(.semibold))
+                    .foregroundStyle(.primary)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                HStack(alignment: .firstTextBaseline) {
                     Text(multiplierString(top.multiplier))
-                        .font(.headline)
+                        .font(.title3.bold())
                         .foregroundStyle(.primary)
-                    Text(String(format: "%.1f%% return", top.effectiveReturnPct * 100))
-                        .font(.caption)
-                        .fontWeight(.semibold)
+                    Spacer()
+                    Text(String(format: "%.1f%%", top.effectiveReturnPct * 100))
+                        .font(.caption.weight(.semibold))
                         .foregroundStyle(.green)
                 }
-            }
-            Text(top.programName)
-                .font(.caption2)
-                .foregroundStyle(.tertiary)
 
-            if let note = top.portalNote {
-                Label(note, systemImage: "info.circle")
-                    .font(.caption2)
-                    .foregroundStyle(.orange)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-
-            let runnerUps = Array(results.dropFirst().prefix(2))
-            if !runnerUps.isEmpty {
-                if expandedCategories.contains(category) {
-                    Divider()
-                        .padding(.vertical, 2)
-                    ForEach(runnerUps.indices, id: \.self) { idx in
-                        let r = runnerUps[idx]
-                        HStack {
-                            Text(r.card.name)
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                            if let note = r.portalNote {
-                                let isPortal = note.lowercased().contains("travel") || note.lowercased().contains("portal")
-                                HStack(spacing: 2) {
-                                    Image(systemName: isPortal ? "building.columns" : "star.circle")
-                                    Text(isPortal ? "portal" : "loyalty")
-                                }
-                                .font(.caption2)
-                                .fontWeight(.semibold)
-                                .padding(.horizontal, 6)
-                                .padding(.vertical, 2)
-                                .background(Color.appGiraffe.opacity(0.2), in: Capsule())
-                                .foregroundStyle(Color.appGiraffe)
-                            }
-                            Spacer()
-                            Text(String(format: "%@ · %.1f%% return", multiplierString(r.multiplier), r.effectiveReturnPct * 100))
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
+                HStack(spacing: 4) {
+                    if top.portalNote != nil {
+                        Image(systemName: "info.circle")
+                            .font(.caption2)
+                            .foregroundStyle(.orange)
                     }
-                    Button {
-                        withAnimation { _ = expandedCategories.remove(category) }
-                    } label: {
-                        Label("Hide alternatives", systemImage: "chevron.up")
-                            .font(.caption2.weight(.semibold))
-                            .foregroundStyle(Color.appCoral)
+                    if extra > 0 {
+                        Text("+\(extra) more")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
                     }
-                    .buttonStyle(.plain)
-                    .padding(.top, 2)
-                } else {
-                    Button {
-                        withAnimation { _ = expandedCategories.insert(category) }
-                    } label: {
-                        HStack(spacing: 4) {
-                            Text("\(runnerUps.count) more card\(runnerUps.count == 1 ? "" : "s")")
-                            Image(systemName: "chevron.down")
-                        }
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(Color.appCoral)
-                    }
-                    .buttonStyle(.plain)
-                    .padding(.top, 2)
+                    Spacer()
                 }
             }
+            .padding(12)
+            .frame(maxWidth: .infinity, minHeight: 140, alignment: .topLeading)
+            .background(RoundedRectangle(cornerRadius: 14).fill(Color(.secondarySystemGroupedBackground)))
         }
-        .padding(.vertical, 4)
+        .buttonStyle(.plain)
     }
 
     private func multiplierString(_ multiplier: Double) -> String {
@@ -534,6 +501,68 @@ struct RecommendationsView: View {
         } else {
             return String(format: "%.1fx", multiplier)
         }
+    }
+}
+
+// Identifiable wrapper so a tapped category can drive `.sheet(item:)`.
+private struct CategorySelection: Identifiable {
+    let category: SpendingCategory
+    var id: String { category.rawValue }
+}
+
+/// Full ranking for one category — the winner plus runner-ups — shown when a
+/// grid tile is tapped.
+struct CategoryRankingSheet: View {
+    let category: SpendingCategory
+    let results: [CardRecommendationEngine.CardResult]
+    let multiplierText: (Double) -> String
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List {
+                ForEach(results.indices, id: \.self) { idx in
+                    let r = results[idx]
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(r.card.name)
+                                    .font(.body.weight(idx == 0 ? .semibold : .regular))
+                                Text(r.card.issuer)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            VStack(alignment: .trailing, spacing: 2) {
+                                Text(multiplierText(r.multiplier))
+                                    .font(.headline)
+                                Text(String(format: "%.1f%% return", r.effectiveReturnPct * 100))
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(.green)
+                            }
+                        }
+                        Text(r.programName)
+                            .font(.caption2)
+                            .foregroundStyle(.tertiary)
+                        if let note = r.portalNote {
+                            Label(note, systemImage: "info.circle")
+                                .font(.caption2)
+                                .foregroundStyle(.orange)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .listRowBackground(idx == 0 ? Color.appCoral.opacity(0.08) : Color.clear)
+                }
+            }
+            .navigationTitle(category.rawValue)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Done") { dismiss() }
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
     }
 }
 
