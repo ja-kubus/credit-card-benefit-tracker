@@ -76,22 +76,26 @@ struct BenefitsView: View {
     }
 
     var body: some View {
-            VStack(spacing: 0) {
-                if isSearching {
-                    searchBar
+            // The List is the root scroll view so the large "Value" title can
+            // collapse on scroll; the search field and value signals are pinned
+            // beneath the title via a top safe-area inset.
+            benefitsList
+            .safeAreaInset(edge: .top, spacing: 0) {
+                VStack(spacing: 0) {
+                    if isSearching {
+                        searchBar
+                    }
+
+                    expiringSoonStrip
+
+                    if totalValueRemaining > 0 {
+                        valueRemainingBanner
+                            .padding(.horizontal)
+                            .padding(.vertical, 8)
+                    }
                 }
-
-                expiringSoonStrip
-
-                if totalValueRemaining > 0 {
-                    valueRemainingBanner
-                        .padding(.horizontal)
-                        .padding(.top, 8)
-                }
-
-                Divider().padding(.top, 8)
-
-                benefitsList
+                .background(Color(.systemGroupedBackground))
+                .overlay(alignment: .bottom) { Divider() }
             }
             .toolbar {
                 ToolbarItemGroup(placement: .topBarTrailing) {

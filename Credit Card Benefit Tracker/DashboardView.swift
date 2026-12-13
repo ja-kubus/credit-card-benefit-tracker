@@ -19,9 +19,7 @@ struct DashboardView: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 0) {
-                controlRow
-
+            Group {
                 switch selectedTab {
                 case .overview:
                     PortfolioOverviewView()
@@ -32,6 +30,11 @@ struct DashboardView: View {
                     SpendingBreakdownView()
                         .background(Color(.systemGroupedBackground))
                 }
+            }
+            // Pin the tab switcher below the (collapsing) title rather than
+            // stacking it above the scroll view, which froze the large title.
+            .safeAreaInset(edge: .top, spacing: 0) {
+                controlRow
             }
             .navigationTitle("Value")
             .navigationBarTitleDisplayMode(.large)
