@@ -19,8 +19,11 @@ struct BenefitsView: View {
     @State private var expandedCategories: Set<BenefitCategory> = []
     @State private var selectedCardIds: Set<PersistentIdentifier> = []
     @State private var showCardFilter = false
-    // Search is driven from the Value tab's control row (DashboardView).
-    @Binding var searchText: String
+    // Search and filter both live in the nav bar; tapping search reveals an
+    // inline field below the bar.
+    @State private var searchText = ""
+    @State private var isSearching = false
+    @FocusState private var searchFocused: Bool
     // Precomputed statement match cache: "cardCatalogID|benefitName" -> Bool
     @State private var statementMatchCache: Set<String> = []
 
@@ -74,6 +77,10 @@ struct BenefitsView: View {
 
     var body: some View {
             VStack(spacing: 0) {
+                if isSearching {
+                    searchBar
+                }
+
                 expiringSoonStrip
 
                 if totalValueRemaining > 0 {
@@ -86,9 +93,18 @@ struct BenefitsView: View {
 
                 benefitsList
             }
-            .navigationTitle("Benefits")
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    if !isSearching {
+                        Button {
+                            withAnimation { isSearching = true }
+                            searchFocused = true
+                        } label: {
+                            Image(systemName: "magnifyingglass")
+                                .fontWeight(.semibold)
+                                .foregroundStyle(Color.appCoral)
+                        }
+                    }
                     benefitsFilterMenu
                 }
             }
@@ -195,6 +211,41 @@ struct BenefitsView: View {
             RoundedRectangle(cornerRadius: 10)
                 .stroke(Color.orange.opacity(0.3), lineWidth: 1)
         )
+    }
+
+    // Inline search field revealed when the nav-bar search button is tapped.
+    private var searchBar: some View {
+        HStack(spacing: 8) {
+            HStack(spacing: 6) {
+                Image(systemName: "magnifyingglass")
+                    .foregroundStyle(.secondary)
+                TextField("Search benefits…", text: $searchText)
+                    .textFieldStyle(.plain)
+                    .submitLabel(.search)
+                    .focused($searchFocused)
+                if !searchText.isEmpty {
+                    Button {
+                        searchText = ""
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 7)
+            .background(Color(.tertiarySystemFill))
+            .clipShape(Capsule())
+
+            Button("Cancel") {
+                withAnimation { isSearching = false }
+                searchText = ""
+            }
+            .foregroundStyle(Color.appCoral)
+        }
+        .padding(.horizontal)
+        .padding(.vertical, 8)
     }
 
     // Card filter + benefit period behind a single nav-bar filter button,
@@ -890,6 +941,6 @@ struct CardFilterSheet: View {
 }
 
 #Preview {
-    BenefitsView(searchText: .constant(""))
+    BenefitsView()
         .modelContainer(for: [UserCard.self, BenefitCompletion.self], inMemory: true)
 }
