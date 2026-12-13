@@ -88,6 +88,7 @@ struct DashboardView: View {
                     }
                 }
                 .pickerStyle(.segmented)
+                .controlSize(.large)
 
                 if selectedTab == .benefits {
                     Button {
@@ -95,14 +96,14 @@ struct DashboardView: View {
                         searchFocused = true
                     } label: {
                         Image(systemName: "magnifyingglass")
-                            .font(.body.weight(.semibold))
+                            .font(.title3.weight(.semibold))
                             .foregroundStyle(Color.appCoral)
                     }
                 }
             }
         }
         .padding(.horizontal)
-        .padding(.vertical, 8)
+        .padding(.vertical, 12)
         .background(Color(.systemGroupedBackground))
     }
 }
