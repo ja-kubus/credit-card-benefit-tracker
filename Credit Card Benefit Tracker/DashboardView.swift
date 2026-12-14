@@ -75,6 +75,12 @@ struct PortfolioOverviewView: View {
         hideNoFeeCards ? userCards.filter { $0.annualFee > 0 } : userCards
     }
 
+    /// Fills the toolbar filter icon when any option differs from its default
+    /// (both usage toggles on, no-fee cards shown), mirroring the Benefits tab.
+    private var isFilterActive: Bool {
+        !includeBenefitsUsage || !includePointsUsage || hideNoFeeCards
+    }
+
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
@@ -278,7 +284,8 @@ struct PortfolioOverviewView: View {
                     Divider()
                     Toggle("Hide no-fee cards", isOn: $hideNoFeeCards)
                 } label: {
-                    Image(systemName: "slider.horizontal.3")
+                    Image(systemName: isFilterActive ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+                        .fontWeight(.semibold)
                         .foregroundStyle(Color.appCoral)
                 }
             }
