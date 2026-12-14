@@ -133,6 +133,7 @@ struct BenefitsView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("$\(Int(totalValueRemaining)) remaining this period")
                     .font(.subheadline.weight(.bold))
+                    .foregroundColor(Color.appLeaf)
                 Text("across \(benefitCount) benefit\(benefitCount == 1 ? "" : "s")")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -280,10 +281,12 @@ struct BenefitsView: View {
         let searching = !searchText.isEmpty
 
         return List {
-            // Zero row insets put the picker at the section edge (~16pt from
-            // screen), matching the Overview/Spending pickers. No extra padding.
+            // Leading/trailing 0 keeps the picker at the section edge (~16pt
+            // from screen) to match the other tabs' width; top 8 matches the
+            // ScrollView tabs' .padding(.top, 8) so the picker sits at the same
+            // vertical spot (a List starts its content slightly higher).
             DashboardTabPicker(selection: $selectedTab)
-                .listRowInsets(EdgeInsets())
+                .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 0, trailing: 0))
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)
 
