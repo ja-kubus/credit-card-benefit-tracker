@@ -162,7 +162,7 @@ struct PortfolioOverviewView: View {
                             overviewDetailCard = card
                         } label: {
                             VStack(alignment: .leading, spacing: 8) {
-                                HStack(spacing: 10) {
+                                HStack(alignment: .top, spacing: 10) {
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(card.name)
                                             .font(.subheadline.weight(.semibold))
@@ -177,11 +177,13 @@ struct PortfolioOverviewView: View {
                                         }
                                     }
 
-                                    // Small rectangular card image (no text) so
-                                    // users recognize the card at a glance.
+                                    Spacer()
+
+                                    // Small rectangular card image (no text),
+                                    // pinned to the top-right corner so it sits in
+                                    // the same spot on every card.
                                     cardMiniImage(for: card)
 
-                                    Spacer()
                                     Image(systemName: "chevron.right")
                                         .font(.caption2)
                                         .foregroundStyle(.tertiary)
