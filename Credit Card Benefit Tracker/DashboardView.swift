@@ -19,7 +19,18 @@ struct DashboardView: View {
 
     var body: some View {
         NavigationStack {
-            Group {
+            VStack(spacing: 0) {
+                Picker("View", selection: $selectedTab) {
+                    ForEach(DashboardTab.allCases, id: \.self) { tab in
+                        Text(tab.rawValue).tag(tab)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .controlSize(.large)
+                .padding(.horizontal)
+                .padding(.vertical, 8)
+                .background(Color(.systemGroupedBackground))
+
                 switch selectedTab {
                 case .overview:
                     PortfolioOverviewView()
@@ -31,19 +42,8 @@ struct DashboardView: View {
                         .background(Color(.systemGroupedBackground))
                 }
             }
-            // Segmented tab switcher lives in the nav bar itself (no title),
-            // on the same row as the Benefits search/filter icons.
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .principal) {
-                    Picker("View", selection: $selectedTab) {
-                        ForEach(DashboardTab.allCases, id: \.self) { tab in
-                            Text(tab.rawValue).tag(tab)
-                        }
-                    }
-                    .pickerStyle(.segmented)
-                }
-            }
+            .navigationTitle("Value")
+            .navigationBarTitleDisplayMode(.large)
         }
     }
 }

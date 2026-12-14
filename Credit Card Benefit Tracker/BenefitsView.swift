@@ -76,10 +76,23 @@ struct BenefitsView: View {
     }
 
     var body: some View {
-            // The List is the root scroll view so the large "Value" title
-            // collapses on scroll. Search field + value signals ride as the
-            // list's first rows (the tab switcher is pinned by DashboardView).
-            benefitsList
+            VStack(spacing: 0) {
+                if isSearching {
+                    searchBar
+                }
+
+                expiringSoonStrip
+
+                if totalValueRemaining > 0 {
+                    valueRemainingBanner
+                        .padding(.horizontal)
+                        .padding(.top, 8)
+                }
+
+                Divider().padding(.top, 8)
+
+                benefitsList
+            }
             .toolbar {
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     if !isSearching {
@@ -277,31 +290,12 @@ struct BenefitsView: View {
         let visibleCategories = BenefitCategory.allCases.filter { !(itemsByCategory[$0] ?? []).isEmpty }
         let searching = !searchText.isEmpty
 
-        return List {
-            if isSearching {
-                searchBar
-                    .listRowInsets(EdgeInsets())
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
-            }
-            expiringSoonStrip
-                .listRowInsets(EdgeInsets())
-                .listRowSeparator(.hidden)
-                .listRowBackground(Color.clear)
-            if totalValueRemaining > 0 {
-                valueRemainingBanner
-                    .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
-            }
-
+        return Group {
             if visibleCategories.isEmpty {
                 emptyBenefits
-                    .frame(maxWidth: .infinity)
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
             } else {
-                ForEach(visibleCategories, id: \.self) { category in
+                List {
+                    ForEach(visibleCategories, id: \.self) { category in
                         let items = itemsByCategory[category] ?? []
                         DisclosureGroup(
                             isExpanded: Binding(
@@ -342,8 +336,9 @@ struct BenefitsView: View {
                         }
                     }
                 }
+                .listStyle(.insetGrouped)
             }
-            .listStyle(.insetGrouped)
+        }
     }
 
     private var emptyBenefits: some View {
