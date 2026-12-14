@@ -376,11 +376,7 @@ struct SubscriptionsView: View {
 
             Spacer()
         }
-        .padding()
-        .background(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Color.appSage.opacity(0.5))
-        )
+        .padding(.vertical, 4)
     }
 
     // MARK: Subscription Row
