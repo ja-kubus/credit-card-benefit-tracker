@@ -10,6 +10,7 @@ import SwiftData
 
 struct SettingsView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var subscriptions: SubscriptionManager
     @Query private var userCards: [UserCard]
     @State private var showTutorial = false
@@ -86,6 +87,12 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle("Settings")
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                        .foregroundStyle(Color.appCoral)
+                }
+            }
             .sheet(isPresented: $showTutorial) {
                 TutorialView()
             }

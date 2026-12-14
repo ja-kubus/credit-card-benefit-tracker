@@ -11,6 +11,7 @@ import SwiftData
 struct CardsView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \UserCard.dateAdded) private var userCards: [UserCard]
+    @Query private var appNotifications: [AppNotification]
     @State private var isDragging = false
     @State private var showingAddCard = false
     // Sheet trigger — only set when we want to open the detail view
@@ -34,9 +35,17 @@ struct CardsView: View {
 
     @State private var hideNoFeeCards = false
 
+    // Settings now lives in the Wallet toolbar (removed from the bottom tab bar).
+    @State private var showSettings = false
+
     /// Cards shown in the wallet listings, optionally hiding no-annual-fee cards.
     private var displayedCards: [UserCard] {
         hideNoFeeCards ? userCards.filter { $0.annualFee > 0 } : userCards
+    }
+
+    /// Unread in-app notifications — drives the red dot on the settings gear.
+    private var unreadNotificationCount: Int {
+        appNotifications.filter { !$0.isRead }.count
     }
 
     private let columns = [
@@ -66,6 +75,27 @@ struct CardsView: View {
             }
             .navigationTitle("My Wallet")
             .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    // Settings gear (moved here from the bottom tab bar). Red dot
+                    // mirrors the unread-notification badge it used to carry.
+                    Button {
+                        showSettings = true
+                    } label: {
+                        Image(systemName: "gearshape.fill")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundStyle(Color.appCoral)
+                            .overlay(alignment: .topTrailing) {
+                                if unreadNotificationCount > 0 {
+                                    Circle()
+                                        .fill(Color.red)
+                                        .frame(width: 8, height: 8)
+                                        .offset(x: 4, y: -3)
+                                }
+                            }
+                    }
+                    .accessibilityLabel("Settings")
+                }
+
                 ToolbarItem(placement: .navigationBarLeading) {
                     // Single toggle swaps between the stacked and grid layouts
                     // (was two always-on circular buttons).
@@ -148,6 +178,9 @@ struct CardsView: View {
                         }
                     }
                 }
+            }
+            .sheet(isPresented: $showSettings) {
+                SettingsView()
             }
             .sheet(isPresented: $showingAddCard) {
                 AddCardView()

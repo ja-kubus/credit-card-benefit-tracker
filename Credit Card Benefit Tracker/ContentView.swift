@@ -19,14 +19,8 @@ struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
     @Query private var userCards: [UserCard]
     @Query private var completions: [BenefitCompletion]
-    @Query private var appNotifications: [AppNotification]
     @State private var bannerCenter = BannerCenter.shared
     @State private var bannerDismissTask: Task<Void, Never>? = nil
-
-    /// Unread in-app event notifications — drives the Settings red dot.
-    private var unreadNotificationCount: Int {
-        appNotifications.filter { !$0.isRead }.count
-    }
 
     private func dismissBanner(manual: Bool) {
         bannerDismissTask?.cancel()
@@ -163,11 +157,6 @@ struct ContentView: View {
                     .tabItem {
                         Label("Subscriptions", systemImage: "repeat.circle.fill")
                     }
-                SettingsView()
-                    .tabItem{
-                        Label("Settings", systemImage: "gearshape.fill")
-                    }
-                    .badge(unreadNotificationCount)
             }
 
             // In-app event banner (period completed / fee recouped)
