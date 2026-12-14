@@ -80,7 +80,6 @@ struct PortfolioOverviewView: View {
             VStack(spacing: 16) {
                 DashboardTabPicker(selection: $selectedTab)
                     .padding(.horizontal)
-                    .padding(.top, 8)
 
                 // MARK: Summary header
                 let totalFees = userCards.reduce(0.0) { $0 + $1.annualFee }
@@ -258,7 +257,7 @@ struct PortfolioOverviewView: View {
 
                 Spacer(minLength: 32)
             }
-            .padding(.top, 12)
+            .padding(.top, 8)
         }
         .sheet(item: $overviewDetailCard) { card in
             OverviewCardDetailSheet(

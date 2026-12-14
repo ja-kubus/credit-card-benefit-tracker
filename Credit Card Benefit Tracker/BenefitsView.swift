@@ -301,7 +301,10 @@ struct BenefitsView: View {
 
             if totalValueRemaining > 0 {
                 valueRemainingBanner
-                    .listRowInsets(EdgeInsets())
+                    // Vertical insets add breathing room above (from the tab
+                    // picker) and below (to the category list); leading/trailing
+                    // stay 0 so it keeps the section-margin width.
+                    .listRowInsets(EdgeInsets(top: 14, leading: 0, bottom: 16, trailing: 0))
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
             }
