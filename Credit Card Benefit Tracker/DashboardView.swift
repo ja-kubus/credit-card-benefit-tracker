@@ -31,28 +31,20 @@ struct DashboardView: View {
                         .background(Color(.systemGroupedBackground))
                 }
             }
-            // Pin the tab switcher below the (collapsing) title rather than
-            // stacking it above the scroll view, which froze the large title.
-            .safeAreaInset(edge: .top, spacing: 0) {
-                controlRow
-            }
-            .navigationTitle("Value")
-            .navigationBarTitleDisplayMode(.large)
-        }
-    }
-
-    // The three-way view picker. Search and filter live in the Benefits nav bar.
-    private var controlRow: some View {
-        Picker("View", selection: $selectedTab) {
-            ForEach(DashboardTab.allCases, id: \.self) { tab in
-                Text(tab.rawValue).tag(tab)
+            // Segmented tab switcher lives in the nav bar itself (no title),
+            // on the same row as the Benefits search/filter icons.
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Picker("View", selection: $selectedTab) {
+                        ForEach(DashboardTab.allCases, id: \.self) { tab in
+                            Text(tab.rawValue).tag(tab)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                }
             }
         }
-        .pickerStyle(.segmented)
-        .controlSize(.large)
-        .padding(.horizontal)
-        .padding(.vertical, 12)
-        .background(Color(.systemGroupedBackground))
     }
 }
 
