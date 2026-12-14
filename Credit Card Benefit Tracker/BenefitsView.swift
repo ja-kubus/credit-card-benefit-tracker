@@ -140,9 +140,9 @@ struct BenefitsView: View {
 
             Spacer()
         }
-        .padding(12)
-        .background(Color.appSage.opacity(0.55))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .padding(14)
+        .background(Color(.secondarySystemGroupedBackground))
+        .clipShape(RoundedRectangle(cornerRadius: 16))
     }
 
     private var expiringSoonStrip: some View {
@@ -281,6 +281,8 @@ struct BenefitsView: View {
 
         return List {
             DashboardTabPicker(selection: $selectedTab)
+                .padding(.horizontal)
+                .listRowInsets(EdgeInsets())
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)
 
@@ -297,9 +299,9 @@ struct BenefitsView: View {
                 .listRowBackground(Color.clear)
 
             if totalValueRemaining > 0 {
-                // Default row insets so the banner aligns with the category
-                // rows below it (custom insets made it look narrower).
                 valueRemainingBanner
+                    .padding(.horizontal)
+                    .listRowInsets(EdgeInsets())
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
             }

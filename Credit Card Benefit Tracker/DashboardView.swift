@@ -159,7 +159,7 @@ struct PortfolioOverviewView: View {
                             overviewDetailCard = card
                         } label: {
                             VStack(alignment: .leading, spacing: 8) {
-                                HStack {
+                                HStack(spacing: 10) {
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(card.name)
                                             .font(.subheadline.weight(.semibold))
@@ -173,6 +173,12 @@ struct PortfolioOverviewView: View {
                                                 .foregroundStyle(.tertiary)
                                         }
                                     }
+
+                                    // Small card image so users recognize the card
+                                    // at a glance instead of by name alone.
+                                    CardThumbnail(card: card)
+                                        .frame(width: 52)
+
                                     Spacer()
                                     Image(systemName: "chevron.right")
                                         .font(.caption2)
@@ -530,6 +536,7 @@ struct SpendingBreakdownView: View {
         return ScrollView {
             VStack(spacing: 16) {
                 DashboardTabPicker(selection: $selectedTab)
+                    .padding(.horizontal)
 
                 // Date range selector — tap either date to pick from a calendar
                 VStack(spacing: 8) {
