@@ -280,8 +280,9 @@ struct BenefitsView: View {
         let searching = !searchText.isEmpty
 
         return List {
+            // Zero row insets put the picker at the section edge (~16pt from
+            // screen), matching the Overview/Spending pickers. No extra padding.
             DashboardTabPicker(selection: $selectedTab)
-                .padding(.horizontal)
                 .listRowInsets(EdgeInsets())
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)
@@ -300,7 +301,6 @@ struct BenefitsView: View {
 
             if totalValueRemaining > 0 {
                 valueRemainingBanner
-                    .padding(.horizontal)
                     .listRowInsets(EdgeInsets())
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
