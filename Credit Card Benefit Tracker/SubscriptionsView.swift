@@ -79,11 +79,8 @@ private enum SubscriptionDetector {
         "co", "corp", "ltd", "com", "www", "http", "https"
     ]
 
-    /// How close two charge amounts must be to count as the SAME recurring
-    /// charge. Recurring bills drift (insurance premiums tick up, streaming
-    /// price hikes), so an exact-amount match wrongly splits one subscription;
-    /// amounts within 20% of the previous charge are treated as one.
-    private static let amountRelTolerance = 0.20
+    /// Amount in whole cents, for exact equality comparison without float error.
+    private static func cents(_ amount: Double) -> Int { Int((amount * 100).rounded()) }
 
     /// Normalize a merchant description into a stable grouping key.
     /// Tokenizes and drops tokens that contain a digit (store/reference/order
@@ -106,19 +103,14 @@ private enum SubscriptionDetector {
             : key
     }
 
-    /// Whether two charges are the same recurring subscription. True when their
-    /// amounts are within tolerance AND their merchant keys are compatible —
-    /// i.e. one token list is a leading prefix of the other. This groups the
-    /// same service whose descriptor text varies month to month
-    /// ("google youtube premium" vs "google youtube"; "walmart plus" vs
-    /// "walmart") while keeping distinct services at one biller apart
-    /// ("google youtube" vs "google nest").
+    /// Whether two charges are the same recurring subscription. A true subscription
+    /// bills the SAME merchant for the SAME amount each period, so we require both:
+    /// an identical amount to the cent AND an identical normalized merchant name.
+    /// This prevents unrelated retail purchases at one merchant (e.g. several
+    /// Amazon Marketplace orders of differing totals) from being grouped and
+    /// mis-flagged as a recurring charge.
     private static func sameSubscription(_ a: Charge, _ b: Charge) -> Bool {
-        let ref = max(min(a.roundedAmount, b.roundedAmount), 0.01)
-        guard abs(a.roundedAmount - b.roundedAmount) / ref <= amountRelTolerance else { return false }
-        let (short, long) = a.tokens.count <= b.tokens.count ? (a.tokens, b.tokens) : (b.tokens, a.tokens)
-        guard !short.isEmpty else { return false }
-        return Array(long.prefix(short.count)) == short
+        cents(a.roundedAmount) == cents(b.roundedAmount) && a.normalizedKey == b.normalizedKey
     }
 
     /// Cluster charges into subscriptions via union-find over `sameSubscription`.
@@ -202,11 +194,11 @@ private enum SubscriptionDetector {
             }
         }
 
-        // 2/3/4/5. Cluster charges into subscriptions: same brand + compatible
-        // descriptor (token-prefix) + nearby amount. This consolidates a service
-        // whose descriptor text OR price drifts month to month (e.g. Google,
-        // Walmart+, GEICO) instead of splitting it and double-counting. Keep
-        // clusters spanning >= 2 distinct months. The representative amount is
+        // 2/3/4/5. Cluster charges into subscriptions: identical merchant name
+        // AND identical amount (to the cent). Keep only clusters spanning >= 2
+        // distinct months. Requiring an exact amount match means ordinary retail
+        // (Amazon, Walmart, etc.) with varying totals is never flagged — only a
+        // genuinely repeated same-price charge is. The representative amount is
         // the most RECENT charge's, reflecting the current monthly cost.
         var results: [DetectedSubscription] = []
         for members in clusterCharges(charges) {
