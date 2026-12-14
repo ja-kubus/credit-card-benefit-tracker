@@ -24,6 +24,8 @@ struct BenefitsView: View {
     @State private var searchText = ""
     @State private var isSearching = false
     @FocusState private var searchFocused: Bool
+    // The tab switcher scrolls with the list as its first row.
+    @Binding var selectedTab: DashboardTab
     // Precomputed statement match cache: "cardCatalogID|benefitName" -> Bool
     @State private var statementMatchCache: Set<String> = []
 
@@ -76,23 +78,10 @@ struct BenefitsView: View {
     }
 
     var body: some View {
-            VStack(spacing: 0) {
-                if isSearching {
-                    searchBar
-                }
-
-                expiringSoonStrip
-
-                if totalValueRemaining > 0 {
-                    valueRemainingBanner
-                        .padding(.horizontal)
-                        .padding(.top, 8)
-                }
-
-                Divider().padding(.top, 8)
-
-                benefitsList
-            }
+            // The List is the root scroll view so the large "Value" title
+            // collapses on scroll. The tab switcher and value signals ride as
+            // the list's first rows, scrolling away with the content.
+            benefitsList
             .toolbar {
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     if !isSearching {
@@ -290,12 +279,38 @@ struct BenefitsView: View {
         let visibleCategories = BenefitCategory.allCases.filter { !(itemsByCategory[$0] ?? []).isEmpty }
         let searching = !searchText.isEmpty
 
-        return Group {
+        return List {
+            DashboardTabPicker(selection: $selectedTab)
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
+
+            if isSearching {
+                searchBar
+                    .listRowInsets(EdgeInsets())
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+            }
+
+            expiringSoonStrip
+                .listRowInsets(EdgeInsets())
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
+
+            if totalValueRemaining > 0 {
+                // Default row insets so the banner aligns with the category
+                // rows below it (custom insets made it look narrower).
+                valueRemainingBanner
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+            }
+
             if visibleCategories.isEmpty {
                 emptyBenefits
+                    .frame(maxWidth: .infinity)
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
             } else {
-                List {
-                    ForEach(visibleCategories, id: \.self) { category in
+                ForEach(visibleCategories, id: \.self) { category in
                         let items = itemsByCategory[category] ?? []
                         DisclosureGroup(
                             isExpanded: Binding(
@@ -336,9 +351,8 @@ struct BenefitsView: View {
                         }
                     }
                 }
-                .listStyle(.insetGrouped)
             }
-        }
+            .listStyle(.insetGrouped)
     }
 
     private var emptyBenefits: some View {
@@ -941,6 +955,6 @@ struct CardFilterSheet: View {
 }
 
 #Preview {
-    BenefitsView()
+    BenefitsView(selectedTab: .constant(.benefits))
         .modelContainer(for: [UserCard.self, BenefitCompletion.self], inMemory: true)
 }

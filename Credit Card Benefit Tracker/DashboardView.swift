@@ -8,37 +8,43 @@
 import SwiftUI
 import SwiftData
 
-struct DashboardView: View {
-    enum DashboardTab: String, CaseIterable {
-        case overview = "Overview"
-        case benefits = "Benefits"
-        case spending = "Spending"
-    }
+enum DashboardTab: String, CaseIterable {
+    case overview = "Overview"
+    case benefits = "Benefits"
+    case spending = "Spending"
+}
 
+/// Segmented tab switcher embedded as the first scrolling row of each Value
+/// sub-tab, so it scrolls away with the content and lets the large "Value"
+/// title collapse the way Wallet and Best Card do.
+struct DashboardTabPicker: View {
+    @Binding var selection: DashboardTab
+
+    var body: some View {
+        Picker("View", selection: $selection) {
+            ForEach(DashboardTab.allCases, id: \.self) { tab in
+                Text(tab.rawValue).tag(tab)
+            }
+        }
+        .pickerStyle(.segmented)
+        .controlSize(.large)
+    }
+}
+
+struct DashboardView: View {
     @State private var selectedTab: DashboardTab = .benefits
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 0) {
-                Picker("View", selection: $selectedTab) {
-                    ForEach(DashboardTab.allCases, id: \.self) { tab in
-                        Text(tab.rawValue).tag(tab)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .controlSize(.large)
-                .padding(.horizontal)
-                .padding(.vertical, 8)
-                .background(Color(.systemGroupedBackground))
-
+            Group {
                 switch selectedTab {
                 case .overview:
-                    PortfolioOverviewView()
+                    PortfolioOverviewView(selectedTab: $selectedTab)
                         .background(Color(.systemGroupedBackground))
                 case .benefits:
-                    BenefitsView()
+                    BenefitsView(selectedTab: $selectedTab)
                 case .spending:
-                    SpendingBreakdownView()
+                    SpendingBreakdownView(selectedTab: $selectedTab)
                         .background(Color(.systemGroupedBackground))
                 }
             }
@@ -53,6 +59,7 @@ struct DashboardView: View {
 struct PortfolioOverviewView: View {
     @Query(sort: \UserCard.dateAdded) private var userCards: [UserCard]
 
+    @Binding var selectedTab: DashboardTab
     @State private var overviewPeriod: BenefitPeriod = .monthly
     @State private var overviewDetailCard: UserCard? = nil
     @State private var includeBenefitsUsage = true
@@ -67,6 +74,10 @@ struct PortfolioOverviewView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
+                DashboardTabPicker(selection: $selectedTab)
+                    .padding(.horizontal)
+                    .padding(.top, 8)
+
                 // MARK: Summary header
                 let totalFees = userCards.reduce(0.0) { $0 + $1.annualFee }
                 let totalPotential = userCards.reduce(0.0) { $0 + annualizedBenefitValue(for: $1) }
@@ -398,6 +409,7 @@ struct PortfolioOverviewView: View {
 struct SpendingBreakdownView: View {
     @Query(sort: \UserCard.dateAdded) private var userCards: [UserCard]
 
+    @Binding var selectedTab: DashboardTab
     // User-selectable spending date range (defaults to the last ~3 months → today)
     @State private var spendingStartDate: Date = Calendar.current.date(byAdding: .month, value: -1, to: Date()) ?? Date()
     @State private var spendingEndDate: Date = Date()
@@ -517,6 +529,8 @@ struct SpendingBreakdownView: View {
 
         return ScrollView {
             VStack(spacing: 16) {
+                DashboardTabPicker(selection: $selectedTab)
+
                 // Date range selector — tap either date to pick from a calendar
                 VStack(spacing: 8) {
                     HStack {
