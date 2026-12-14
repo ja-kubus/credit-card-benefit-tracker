@@ -28,6 +28,10 @@ struct DashboardTabPicker: View {
         }
         .pickerStyle(.segmented)
         .controlSize(.large)
+        // Fill the width in every container (a segmented picker inside a List
+        // row sizes to its content otherwise, making it narrower than the
+        // ScrollView-based tabs).
+        .frame(maxWidth: .infinity)
     }
 }
 
@@ -174,10 +178,9 @@ struct PortfolioOverviewView: View {
                                         }
                                     }
 
-                                    // Small card image so users recognize the card
-                                    // at a glance instead of by name alone.
-                                    CardThumbnail(card: card)
-                                        .frame(width: 52)
+                                    // Small rectangular card image (no text) so
+                                    // users recognize the card at a glance.
+                                    cardMiniImage(for: card)
 
                                     Spacer()
                                     Image(systemName: "chevron.right")
@@ -282,6 +285,27 @@ struct PortfolioOverviewView: View {
     }
 
     // MARK: - Helpers
+
+    /// Plain rectangular card image (no name/issuer overlay) for the row header.
+    /// Falls back to the card's accent gradient when no artwork is bundled.
+    @ViewBuilder
+    private func cardMiniImage(for card: UserCard) -> some View {
+        Group {
+            if UIImage(named: card.imageName) != nil {
+                Image(card.imageName)
+                    .resizable()
+            } else {
+                LinearGradient(
+                    colors: [Color(hex: card.accentColor), Color(hex: card.accentColor).opacity(0.6)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+            }
+        }
+        .aspectRatio(1.586, contentMode: .fit)
+        .frame(width: 54)
+        .clipShape(RoundedRectangle(cornerRadius: 6))
+    }
 
     private func annualizedBenefitValue(for card: UserCard) -> Double {
         guard let catalogCard = CreditCardCatalog.all.first(where: { $0.id == card.catalogCardID }) else {
