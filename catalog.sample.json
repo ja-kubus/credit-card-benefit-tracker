@@ -1,0 +1,45 @@
+{
+  "_comment": "Remote benefits catalog template. Host this JSON (CDN / Cloud Storage / GitHub raw), set CatalogUpdateService.remoteCatalogURL to its URL, and bump `version` every time you publish an update. The app fetches it ~monthly on launch and falls back to the bundled catalog on any failure. `category` must be one of: Dining, Travel, Entertainment, Shopping, Miscellaneous. `period` must be one of: Monthly, Quarterly, Semi-Annually, Annually. Card `id` is derived automatically from issuer+name, so it is not included here.",
+  "version": 1,
+  "cards": [
+    {
+      "name": "Platinum Card",
+      "issuer": "American Express",
+      "annualFee": 695,
+      "imageName": "amex_platinum",
+      "accentColor": "#A8A9AD",
+      "benefits": [
+        {
+          "name": "Uber Cash",
+          "description": "$15/month in Uber Cash for U.S. rides & Uber Eats (bonus $20 in December = $200/year total).",
+          "dollarAmount": 15,
+          "period": "Monthly",
+          "category": "Travel"
+        },
+        {
+          "name": "Hotel Collection & Airbnb Luxe Credit",
+          "description": "Up to $300/year in statement credits toward The Hotel Collection and Airbnb Luxe stays.",
+          "dollarAmount": 300,
+          "period": "Annually",
+          "category": "Travel"
+        }
+      ]
+    },
+    {
+      "name": "Sapphire Reserve",
+      "issuer": "Chase",
+      "annualFee": 550,
+      "imageName": "chase_csr",
+      "accentColor": "#1B2A4A",
+      "benefits": [
+        {
+          "name": "DoorDash Restaurant Credit",
+          "description": "$15/month promo on restaurant DoorDash orders.",
+          "dollarAmount": 15,
+          "period": "Monthly",
+          "category": "Dining"
+        }
+      ]
+    }
+  ]
+}

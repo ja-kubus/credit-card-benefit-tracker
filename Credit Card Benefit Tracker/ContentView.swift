@@ -202,6 +202,9 @@ struct ContentView: View {
             NotificationEvents.evaluate(cards: userCards, context: modelContext, silent: false)
         }
         .onAppear {
+            // Pull a newer benefits catalog in the background if one is published
+            // (monthly cadence); falls back to the bundled catalog otherwise.
+            CatalogUpdateService.shared.refreshIfNeeded()
             normalizeExistingStatementNames()
             cleanupSummaryTransactionRows()
             recategorizeWithMerchantRules()

@@ -8,7 +8,15 @@
 import Foundation
 
 struct CreditCardCatalog {
-    static let all: [CatalogCard] = [
+    /// The active catalog: the latest remote catalog if one has been fetched,
+    /// otherwise the bundled fallback below. Updated in the background on launch
+    /// by CatalogUpdateService so benefit data can change without an App Store
+    /// release. Stable within a session (built once), so benefit IDs don't churn.
+    static var all: [CatalogCard] { CatalogUpdateService.shared.cards }
+
+    /// Bundled fallback catalog shipped in the app binary. Always available
+    /// offline and used until/unless a newer remote catalog is fetched.
+    static let bundled: [CatalogCard] = [
 
         // ─────────────────────────────────────────────────────────────────
         // AMERICAN EXPRESS
