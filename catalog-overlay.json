@@ -1,0 +1,5 @@
+{
+  "_comment": "LIVE benefits overlay — this is the file the app fetches. Edit it to change benefit data WITHOUT an App Store release. List only the cards/benefits you're changing; everything else stays as shipped. Match a card by name+issuer, a benefit by name within that card (see catalog.json for the exact current data). Omit a field to keep the bundled value; 'remove': true deletes a benefit or card. ALWAYS bump 'version' when you publish a change. See catalog.sample.json for worked examples. Starts empty = no overrides.",
+  "version": 1,
+  "cards": []
+}

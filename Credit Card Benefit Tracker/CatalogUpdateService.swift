@@ -71,11 +71,10 @@ final class CatalogUpdateService {
 
     // MARK: Configuration
 
-    /// Hosted catalog overlay JSON. Leave nil to keep using the bundled catalog
-    /// only. Set this to your CDN / Cloud Storage / GitHub-raw URL to go live.
-    static let remoteCatalogURL: URL? = nil
-    // Example once hosted:
-    // static let remoteCatalogURL = URL(string: "https://raw.githubusercontent.com/ja-kubus/credit-card-benefit-tracker/main/catalog.json")
+    /// Hosted catalog overlay JSON (GitHub raw). Edit catalog-overlay.json in
+    /// the repo and bump its `version` to push benefit changes without an App
+    /// Store release. Set to nil to disable remote updates.
+    static let remoteCatalogURL = URL(string: "https://raw.githubusercontent.com/ja-kubus/credit-card-benefit-tracker/main/catalog-overlay.json")
 
     private let refreshInterval: TimeInterval = 30 * 24 * 60 * 60   // ~monthly
     private let versionKey = "catalogRemoteVersion"
