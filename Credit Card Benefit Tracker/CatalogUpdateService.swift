@@ -76,7 +76,7 @@ final class CatalogUpdateService {
     /// Store release. Set to nil to disable remote updates.
     static let remoteCatalogURL = URL(string: "https://raw.githubusercontent.com/ja-kubus/credit-card-benefit-tracker/main/catalog-overlay.json")
 
-    private let refreshInterval: TimeInterval = 30 * 24 * 60 * 60   // ~monthly
+    private let refreshInterval: TimeInterval = 24 * 60 * 60   // daily
     private let versionKey = "catalogRemoteVersion"
     private let lastFetchKey = "catalogLastFetchDate"
 
