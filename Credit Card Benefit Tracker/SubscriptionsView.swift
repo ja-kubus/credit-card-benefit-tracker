@@ -269,10 +269,6 @@ struct SubscriptionsView: View {
                             summaryHeader
                                 .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
                                 .listRowSeparator(.hidden)
-                        } footer: {
-                            Text("Recurring charges detected across 2+ consecutive months.")
-                                .font(.caption)
-                                .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 4, trailing: 16))
                         }
 
                         Section {

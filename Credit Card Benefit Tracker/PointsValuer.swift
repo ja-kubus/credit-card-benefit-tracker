@@ -18,6 +18,10 @@ enum PointsValuer {
         let cpp = CardRecommendationEngine.programs[card.catalogCardID]?.cpp ?? 1.0
         let catalog = CreditCardCatalog.all.first { $0.id == card.catalogCardID }
         let highlights = catalog.map { CreditCardCatalog.earningHighlights(for: $0) } ?? []
+        // Base ("All Other") earn rate for this card. Cards like Venture X and
+        // Citi Double Cash earn 2x on everything and Freedom Unlimited 1.5x, so
+        // uncategorized spend must earn this base rate rather than a flat 1x.
+        let baseMultiplier = CardRecommendationEngine.rates[card.catalogCardID]?[.other] ?? 1.0
 
         // Sum every transaction at its category's multiplier. Negative rows
         // (refunds, reversals, statement credits) subtract points at the same
@@ -29,16 +33,16 @@ enum PointsValuer {
         var totalPoints = 0.0
         for statement in card.statements {
             for row in statement.rows where row.transactionDate >= since {
-                totalPoints += row.amount * multiplier(forCategory: row.category, highlights: highlights)
+                totalPoints += row.amount * multiplier(forCategory: row.category, highlights: highlights, base: baseMultiplier)
             }
         }
         return max(0, totalPoints) * cpp / 100.0
     }
 
     /// Earning multiplier for a category given the card's earning highlights.
-    private static func multiplier(forCategory category: String, highlights: [String]) -> Double {
+    private static func multiplier(forCategory category: String, highlights: [String], base: Double) -> Double {
         let cat = category.lowercased()
-        var multiplier = 1.0
+        var multiplier = base
         for highlight in highlights {
             let h = highlight.lowercased()
             let matches: Bool

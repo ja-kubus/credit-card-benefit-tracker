@@ -13,7 +13,8 @@ struct BenefitsView: View {
     @Query private var userCards: [UserCard]
     @Query private var completions: [BenefitCompletion]
 
-    @State private var selectedPeriod: BenefitPeriod = .monthly
+    // nil = "All" (every period shown together).
+    @State private var selectedPeriod: BenefitPeriod? = .monthly
     // Collapsed by default to reduce on-screen clutter; the user expands a
     // category to see its benefits. Search auto-expands matching categories.
     @State private var expandedCategories: Set<BenefitCategory> = []
@@ -37,10 +38,10 @@ struct BenefitsView: View {
         for card in userCards {
             guard cardsToShow.contains(card.persistentModelID) else { continue }
             guard let catalog = CreditCardCatalog.all.first(where: { $0.id == card.catalogCardID }) else { continue }
-            let periodBenefits = catalog.benefits.filter { $0.period == selectedPeriod }
+            let periodBenefits = catalog.benefits.filter { selectedPeriod == nil || $0.period == selectedPeriod }
             for benefit in periodBenefits {
                 guard benefit.dollarAmount > 0 else { continue }
-                let comp = card.completions.first(where: { $0.benefitName == benefit.name && $0.benefitPeriod == selectedPeriod })
+                let comp = card.completions.first(where: { $0.benefitName == benefit.name && $0.benefitPeriod == benefit.period })
                 if let comp = comp {
                     if !comp.isCompleted && !comp.isIgnored {
                         total += benefit.dollarAmount
@@ -131,7 +132,7 @@ struct BenefitsView: View {
                 .foregroundStyle(Color.appLeaf)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text("$\(Int(totalValueRemaining)) remaining this period")
+                Text("$\(Int(totalValueRemaining)) remaining\(selectedPeriod == nil ? "" : " this period")")
                     .font(.subheadline.weight(.bold))
                     .foregroundColor(Color.appLeaf)
                 Text("across \(benefitCount) benefit\(benefitCount == 1 ? "" : "s")")
@@ -243,8 +244,9 @@ struct BenefitsView: View {
     private var benefitsFilterMenu: some View {
         Menu {
             Picker("Period", selection: $selectedPeriod) {
+                Text("All").tag(BenefitPeriod?.none)
                 ForEach(BenefitPeriod.allCases, id: \.self) { period in
-                    Text(period.rawValue).tag(period)
+                    Text(period.rawValue).tag(BenefitPeriod?.some(period))
                 }
             }
             Divider()
@@ -365,9 +367,9 @@ struct BenefitsView: View {
 
     private var emptyBenefits: some View {
         ContentUnavailableView(
-            "No \(selectedPeriod.rawValue) Benefits",
+            selectedPeriod.map { "No \($0.rawValue) Benefits" } ?? "No Benefits",
             systemImage: "checkmark.seal",
-            description: Text("Add cards with \(selectedPeriod.rawValue.lowercased()) benefits to see them here.")
+            description: Text(selectedPeriod.map { "Add cards with \($0.rawValue.lowercased()) benefits to see them here." } ?? "Add cards with benefits to see them here.")
         )
     }
 
@@ -400,7 +402,7 @@ struct BenefitsView: View {
         statementMatchCache = cache
     }
 
-    private func benefitItemsByCategory(for period: BenefitPeriod) -> [BenefitCategory: [BenefitItem]] {
+    private func benefitItemsByCategory(for period: BenefitPeriod?) -> [BenefitCategory: [BenefitItem]] {
         var result: [BenefitCategory: [BenefitItem]] = [:]
         
         // Initialize all categories
@@ -414,9 +416,9 @@ struct BenefitsView: View {
         for card in userCards {
             guard cardsToShow.contains(card.persistentModelID) else { continue }
             guard let catalog = CreditCardCatalog.all.first(where: { $0.id == card.catalogCardID }) else { continue }
-            let periodBenefits = catalog.benefits.filter { $0.period == period }
+            let periodBenefits = catalog.benefits.filter { period == nil || $0.period == period }
             for benefit in periodBenefits {
-                guard let comp = card.completions.first(where: { $0.benefitName == benefit.name && $0.benefitPeriod == period }) else { continue }
+                guard let comp = card.completions.first(where: { $0.benefitName == benefit.name && $0.benefitPeriod == benefit.period }) else { continue }
                 let item = BenefitItem(cardName: card.name, benefit: benefit, completion: comp, card: card)
                 result[benefit.category, default: []].append(item)
             }

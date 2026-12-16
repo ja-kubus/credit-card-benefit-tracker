@@ -107,6 +107,7 @@ struct CreditCardCatalog {
                 //annually
                 CatalogBenefit(name: "Hertz Five Star Status", description: "Complimentary Hertz Five Star Status", dollarAmount: 0, period: .annually, category: .miscellaneous),
                 CatalogBenefit(name: "The Hotel Collection", description: "Enjoy $100 credit for eligible charges at hotels part of The Hotel Collection during a two-night minimum stay.", dollarAmount: 100, period: .annually, category: .travel),
+                CatalogBenefit(name: "Hotel Collection & Airbnb Luxe Credit", description: "Up to $300/year in statement credits toward The Hotel Collection and Airbnb Luxe stays. (Added in the 2026 Platinum refresh — confirm exact amount, frequency, and whether it supersedes the $100 Hotel Collection credit above.)", dollarAmount: 300, period: .annually, category: .travel),
             ]
         ),
 
@@ -142,8 +143,8 @@ struct CreditCardCatalog {
                     dollarAmount: 50, period: .quarterly, category: .travel),
                 CatalogBenefit(
                     name: "Free Night Reward",
-                    description: "Earn one Free Night Reward each card anniversary year. Redeemable at most Hilton portfolio properties worldwide.",
-                    dollarAmount: 0, period: .annually, category: .miscellaneous),
+                    description: "Earn one Free Night Reward each card anniversary year, redeemable at most Hilton portfolio properties worldwide. Its value depends on the property and date (a night could be worth $100 or $1,000+), so we estimate it at ~$400 for tracking purposes.",
+                    dollarAmount: 400, period: .annually, category: .travel),
                 CatalogBenefit(name: "CLEAR+ Credit", description: "$209 annually for CLEAR+. See terms and conditions.", dollarAmount: 209, period: .annually, category: .travel),
             ]
         ),
@@ -225,8 +226,8 @@ struct CreditCardCatalog {
                     dollarAmount: 10, period: .monthly, category: .travel),
                 CatalogBenefit(
                     name: "DoorDash Restaurant Credit",
-                    description: "$5/month promo on restaurant DoorDash orders.",
-                    dollarAmount: 5, period: .monthly, category: .dining),
+                    description: "$15/month promo on restaurant DoorDash orders.",
+                    dollarAmount: 15, period: .monthly, category: .dining),
                 CatalogBenefit(
                     name: "DoorDash Non-Restaurant Credit",
                     description: "Two $10/month promos ($20/month) on non-restaurant DoorDash orders (groceries, beauty, electronics, etc.).",
