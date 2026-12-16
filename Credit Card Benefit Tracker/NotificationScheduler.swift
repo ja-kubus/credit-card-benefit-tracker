@@ -13,6 +13,18 @@ enum NotificationScheduler {
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { _, _ in }
     }
 
+    /// Fires a local notification right away (used when the app auto-detects that
+    /// a benefit was used). Silently no-ops if the user hasn't granted permission.
+    static func postImmediate(title: String, body: String) {
+        let content = UNMutableNotificationContent()
+        content.title = title
+        content.body = body
+        content.sound = .default
+        // A nil trigger delivers as soon as possible.
+        let request = UNNotificationRequest(identifier: "autoDetected-\(UUID().uuidString)", content: content, trigger: nil)
+        UNUserNotificationCenter.current().add(request)
+    }
+
     static func scheduleAll(userCards: [UserCard]) {
         // Snapshot the data we need on the calling (main) thread before hopping to background
         struct BenefitSnapshot {

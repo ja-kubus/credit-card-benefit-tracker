@@ -144,6 +144,107 @@ enum BenefitMatcher {
 
         return false
     }
+
+    /// Distinctive brand tokens that reliably appear in a transaction description,
+    /// so a match on them is safe to auto-apply (unlike a broad category guess).
+    private static let namedMerchants = [
+        "uber", "lyft", "walmart", "disney", "hulu", "espn", "peloton",
+        "doordash", "dashpass", "instacart", "clear", "saks", "equinox"
+    ]
+
+    /// High-confidence matches are safe to check off automatically: either a
+    /// statement CREDIT line posted (proof of redemption) or a charge at a
+    /// distinctive named merchant. Broad category-only guesses are NOT high
+    /// confidence and keep going through the manual review sheet.
+    static func isHighConfidence(_ match: BenefitMatch) -> Bool {
+        if match.fromCredit { return true }
+        let benefitText = (match.completion.benefitName + " " + match.completion.benefitDescription).lowercased()
+        let merchants = namedMerchants.filter { benefitText.contains($0) }
+        guard !merchants.isEmpty else { return false }
+        return match.matchedRows.contains { row in
+            let d = row.transactionDescription.lowercased()
+            return merchants.contains { d.contains($0) }
+        }
+    }
+
+    /// Applies a confirmed or auto-detected match to its completion (full
+    /// completion or accumulated partial usage). The caller saves the context.
+    @discardableResult
+    static func apply(_ match: BenefitMatch) -> AppliedBenefitResult {
+        let completion = match.completion
+        completion.autoCheckSourceHash = match.sourceStatementHash
+        if match.isFullMatch {
+            completion.isCompleted = true
+            completion.partialUsage = ""
+            return AppliedBenefitResult(benefitName: completion.benefitName, outcome: .completed)
+        }
+        // ADD to any existing partial usage rather than overwriting it.
+        let existing = Double(completion.partialUsage) ?? 0
+        let newTotal = min(existing + match.totalMatchedAmount, completion.dollarAmount)
+        if newTotal >= completion.dollarAmount {
+            completion.isCompleted = true
+            completion.partialUsage = ""
+            return AppliedBenefitResult(benefitName: completion.benefitName, outcome: .completed)
+        }
+        completion.partialUsage = String(Int(newTotal))
+        completion.isCompleted = false
+        return AppliedBenefitResult(
+            benefitName: completion.benefitName,
+            outcome: .partial(used: Int(newTotal), of: Int(completion.dollarAmount))
+        )
+    }
+}
+
+// MARK: - Automatic application of high-confidence matches
+
+enum BenefitAutoApply {
+    /// Immediately applies the high-confidence matches, records a revertable
+    /// in-app notification + fires a local alert for each, and returns the
+    /// matches that were NOT auto-applied (to hand to the manual review sheet).
+    @discardableResult
+    static func applyHighConfidence(
+        _ matches: [BenefitMatch],
+        context: ModelContext
+    ) -> (remaining: [BenefitMatch], applied: [AppliedBenefitResult]) {
+        var remaining: [BenefitMatch] = []
+        var applied: [AppliedBenefitResult] = []
+
+        // Avoid duplicate notifications for the same benefit/cycle.
+        let existingKeys = Set(((try? context.fetch(FetchDescriptor<AppNotification>())) ?? []).map(\.dedupKey))
+
+        for match in matches {
+            // The user already said "not this one" for the current cycle.
+            if match.completion.autoCheckReverted { continue }
+            // Previous-period or low-confidence matches stay in the review sheet.
+            guard !match.isFromPreviousPeriod, BenefitMatcher.isHighConfidence(match) else {
+                remaining.append(match)
+                continue
+            }
+
+            let result = BenefitMatcher.apply(match)
+            applied.append(result)
+
+            let completion = match.completion
+            let dedupKey = "autoDetected|\(completion.cardID)|\(completion.benefitName)|\(completion.resetDate.timeIntervalSince1970)"
+            guard !existingKeys.contains(dedupKey) else { continue }
+
+            let verb = result.isCompleted ? "checked off" : "recorded usage toward"
+            let note = AppNotification(
+                kind: "autoDetected",
+                title: "Benefit \(result.isCompleted ? "auto-checked" : "usage detected")",
+                message: "We \(verb) \"\(completion.benefitName)\" on \(match.cardName) from a matching transaction. Tap Revert if that's wrong.",
+                cardName: match.cardName,
+                dedupKey: dedupKey,
+                benefitCardID: completion.cardID,
+                benefitName: completion.benefitName
+            )
+            context.insert(note)
+            NotificationScheduler.postImmediate(title: note.title, body: note.message)
+        }
+
+        try? context.save()
+        return (remaining, applied)
+    }
 }
 
 // MARK: - Review sheet
@@ -288,30 +389,7 @@ struct BenefitMatchReviewSheet: View {
             // Previous-period matches must NOT mark the current period complete —
             // the completion has already reset for the new period.
             if match.isFromPreviousPeriod { continue }
-
-            let completion = match.completion
-            completion.autoCheckSourceHash = match.sourceStatementHash
-            if match.isFullMatch {
-                completion.isCompleted = true
-                completion.partialUsage = ""
-                applied.append(AppliedBenefitResult(benefitName: completion.benefitName, outcome: .completed))
-            } else {
-                // ADD to any existing partial usage rather than overwriting it.
-                let existing = Double(completion.partialUsage) ?? 0
-                let newTotal = min(existing + match.totalMatchedAmount, completion.dollarAmount)
-                if newTotal >= completion.dollarAmount {
-                    completion.isCompleted = true
-                    completion.partialUsage = ""
-                    applied.append(AppliedBenefitResult(benefitName: completion.benefitName, outcome: .completed))
-                } else {
-                    completion.partialUsage = String(Int(newTotal))
-                    completion.isCompleted = false
-                    applied.append(AppliedBenefitResult(
-                        benefitName: completion.benefitName,
-                        outcome: .partial(used: Int(newTotal), of: Int(completion.dollarAmount))
-                    ))
-                }
-            }
+            applied.append(BenefitMatcher.apply(match))
         }
         try? modelContext.save()
         onDone(applied)
@@ -327,6 +405,11 @@ struct AppliedBenefitResult {
     }
     let benefitName: String
     let outcome: Outcome
+
+    var isCompleted: Bool {
+        if case .completed = outcome { return true }
+        return false
+    }
 
     var summaryLine: String {
         switch outcome {

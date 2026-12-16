@@ -230,6 +230,10 @@ final class BenefitCompletion {
     // (via the Benefits Found review). Empty for manual check-offs. Used to
     // undo the check-off if that statement is later deleted.
     var autoCheckSourceHash: String = ""
+    // Set when the user reverts an automatic check-off from the notification
+    // center. Blocks re-auto-checking the same benefit for the current cycle;
+    // cleared on period reset so a fresh period can auto-detect again.
+    var autoCheckReverted: Bool = false
     // Inverse of UserCard.completions, so a benefit can bank its used value onto
     // its card's fee-year accumulator when it resets.
     var card: UserCard?
@@ -302,6 +306,10 @@ final class BenefitCompletion {
             }
             isCompleted = false
             partialUsage = ""
+            // A new period starts fresh: forget which statement auto-checked it
+            // and allow auto-detection to run again.
+            autoCheckSourceHash = ""
+            autoCheckReverted = false
 
             // Use anniversary date for annual benefits if set, otherwise use period-based reset
             if benefitPeriod == .annually, let _ = benefitStartDate {
@@ -406,8 +414,12 @@ final class AppNotification {
     var cardName: String = ""
     var dedupKey: String = ""    // uniqueness so an event fires only once per cycle
     var isRead: Bool = false
+    // For "autoDetected" notifications: identifies the benefit completion so the
+    // user can revert the auto-check from the notification center.
+    var benefitCardID: String = ""   // UserCard.catalogCardID
+    var benefitName: String = ""
 
-    init(kind: String, title: String, message: String, cardName: String, dedupKey: String, isRead: Bool = false) {
+    init(kind: String, title: String, message: String, cardName: String, dedupKey: String, isRead: Bool = false, benefitCardID: String = "", benefitName: String = "") {
         self.id = UUID()
         self.createdAt = Date()
         self.kind = kind
@@ -416,6 +428,8 @@ final class AppNotification {
         self.cardName = cardName
         self.dedupKey = dedupKey
         self.isRead = isRead
+        self.benefitCardID = benefitCardID
+        self.benefitName = benefitName
     }
 }
 

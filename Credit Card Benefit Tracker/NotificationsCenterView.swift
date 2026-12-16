@@ -33,6 +33,14 @@ struct NotificationsCenterView: View {
                                         } label: {
                                             Label("Clear", systemImage: "trash")
                                         }
+                                        if event.kind == "autoDetected" {
+                                            Button {
+                                                revert(event)
+                                            } label: {
+                                                Label("Revert", systemImage: "arrow.uturn.backward")
+                                            }
+                                            .tint(Color.orange)
+                                        }
                                     }
                             }
                         }
@@ -88,10 +96,16 @@ struct NotificationsCenterView: View {
     // MARK: - Rows
 
     private func eventRow(_ event: AppNotification) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: event.kind == "feeRecouped" ? "creditcard.fill" : "checkmark.seal.fill")
+        let icon: String
+        switch event.kind {
+        case "feeRecouped":  icon = "creditcard.fill"
+        case "autoDetected": icon = "doc.text.magnifyingglass"
+        default:             icon = "checkmark.seal.fill"
+        }
+        return HStack(alignment: .top, spacing: 12) {
+            Image(systemName: icon)
                 .font(.title3)
-                .foregroundStyle(Color.appLeaf)
+                .foregroundStyle(event.kind == "autoDetected" ? Color.orange : Color.appLeaf)
                 .padding(.top, 2)
             VStack(alignment: .leading, spacing: 4) {
                 Text(event.title)
@@ -102,6 +116,17 @@ struct NotificationsCenterView: View {
                 Text(event.createdAt.formatted(.relative(presentation: .named)))
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
+                if event.kind == "autoDetected" {
+                    Button {
+                        revert(event)
+                    } label: {
+                        Label("Revert — I didn't use this", systemImage: "arrow.uturn.backward")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(Color.orange)
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.top, 2)
+                }
             }
             Spacer(minLength: 8)
             if !event.isRead {
@@ -143,6 +168,22 @@ struct NotificationsCenterView: View {
     }
 
     private func delete(_ event: AppNotification) {
+        withAnimation {
+            modelContext.delete(event)
+            try? modelContext.save()
+        }
+    }
+
+    /// Undo an automatic check-off: uncheck the benefit, clear any auto-recorded
+    /// usage, and block it from being auto-checked again this cycle.
+    private func revert(_ event: AppNotification) {
+        if let card = userCards.first(where: { $0.catalogCardID == event.benefitCardID }),
+           let completion = card.completions.first(where: { $0.benefitName == event.benefitName }) {
+            completion.isCompleted = false
+            completion.partialUsage = ""
+            completion.autoCheckSourceHash = ""
+            completion.autoCheckReverted = true
+        }
         withAnimation {
             modelContext.delete(event)
             try? modelContext.save()

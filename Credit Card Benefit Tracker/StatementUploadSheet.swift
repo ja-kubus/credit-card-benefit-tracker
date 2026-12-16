@@ -620,8 +620,16 @@ struct StatementUploadSheet: View {
                         }
                     }
                 }
-                if !matches.isEmpty {
-                    pendingMatches = matches
+                // Auto-apply the high-confidence matches (posted credits, named
+                // merchants) immediately with a revertable notification; the rest
+                // go to the manual review sheet.
+                let (remaining, autoApplied) = BenefitAutoApply.applyHighConfidence(matches, context: modelContext)
+                if !autoApplied.isEmpty {
+                    successMessage += "\n\nAuto-checked from your transactions:\n"
+                        + autoApplied.map(\.summaryLine).joined(separator: "\n")
+                }
+                if !remaining.isEmpty {
+                    pendingMatches = remaining
                     showBenefitReview = true
                 } else {
                     showingSuccessAlert = true
