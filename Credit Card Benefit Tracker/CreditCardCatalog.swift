@@ -57,8 +57,8 @@ struct CreditCardCatalog {
                     dollarAmount: 75, period: .quarterly, category: .shopping),
                 // Semi-annually
                 CatalogBenefit(
-                    name: "Fine Hotels + Resorts Hotel Credit",
-                    description: "Up to $300 semi-annually ($600/year) on prepaid Fine Hotels + Resorts® or The Hotel Collection bookings through American Express Travel® (Hotel Collection requires 2-night minimum stay).",
+                    name: "Lodging Credit",
+                    description: "Up to $300 semi-annually ($600/year) on prepaid Fine Hotels + Resorts®, The Hotel Collection, and Airbnb Luxe bookings made through AmexTravel.com or the Amex Travel App (Hotel Collection requires a 2-night minimum stay). Formerly the $600 Hotel Credit, now expanded to include Airbnb Luxe.",
                     dollarAmount: 300, period: .semiAnnually, category: .travel),
                 // Annually
                 CatalogBenefit(
@@ -115,7 +115,6 @@ struct CreditCardCatalog {
                 //annually
                 CatalogBenefit(name: "Hertz Five Star Status", description: "Complimentary Hertz Five Star Status", dollarAmount: 0, period: .annually, category: .miscellaneous),
                 CatalogBenefit(name: "The Hotel Collection", description: "Enjoy $100 credit for eligible charges at hotels part of The Hotel Collection during a two-night minimum stay.", dollarAmount: 100, period: .annually, category: .travel),
-                CatalogBenefit(name: "Hotel Collection & Airbnb Luxe Credit", description: "Up to $300/year in statement credits toward The Hotel Collection and Airbnb Luxe stays. (Added in the 2026 Platinum refresh — confirm exact amount, frequency, and whether it supersedes the $100 Hotel Collection credit above.)", dollarAmount: 300, period: .annually, category: .travel),
             ]
         ),
 
