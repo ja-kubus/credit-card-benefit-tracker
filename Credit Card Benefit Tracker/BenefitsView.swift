@@ -338,6 +338,7 @@ struct BenefitsView: View {
                         ) {
                             ForEach(items, id: \.completion.id) { item in
                                 BenefitRow(
+                                    card: item.card,
                                     cardName: item.cardName,
                                     catalogBenefit: item.benefit,
                                     completion: item.completion,
@@ -472,6 +473,7 @@ struct BenefitsView: View {
 /// anniversary editor and partial-usage controls — moved off the list to cut
 /// clutter while keeping the value signals visible at a glance.
 struct BenefitRow: View {
+    let card: UserCard
     let cardName: String
     let catalogBenefit: CatalogBenefit
     @Bindable var completion: BenefitCompletion
@@ -566,6 +568,7 @@ struct BenefitRow: View {
         }
         .sheet(isPresented: $showDetail) {
             BenefitDetailSheet(
+                card: card,
                 cardName: cardName,
                 catalogBenefit: catalogBenefit,
                 completion: completion,
@@ -581,6 +584,7 @@ struct BenefitRow: View {
 /// list row: description, mark-used, partial usage, anniversary (annual), reset
 /// date, and the ignore/track toggle.
 struct BenefitDetailSheet: View {
+    let card: UserCard
     let cardName: String
     let catalogBenefit: CatalogBenefit
     @Bindable var completion: BenefitCompletion
@@ -589,6 +593,12 @@ struct BenefitDetailSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var showPartialUsageInput = false
     @State private var showAnniversaryDatePicker = false
+
+    /// The statement transaction(s) the app thinks satisfied this benefit.
+    private var matchedRows: [StatementRow] {
+        StatementBenefitMatcher.matchingRows(card: card, completion: completion)
+            .sorted { $0.transactionDate > $1.transactionDate }
+    }
 
     var body: some View {
         NavigationStack {
@@ -607,10 +617,32 @@ struct BenefitDetailSheet: View {
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
-                        if hasStatementMatch && !completion.isCompleted && !completion.isIgnored {
-                            Label("Transaction detected — did you use this?", systemImage: "doc.text.magnifyingglass")
-                                .font(.caption)
-                                .foregroundStyle(.orange)
+                        // Show exactly which transaction(s) the app matched, so
+                        // the user can judge whether this benefit was really used.
+                        if !matchedRows.isEmpty {
+                            VStack(alignment: .leading, spacing: 6) {
+                                Label("Transaction detected — did you use this?", systemImage: "doc.text.magnifyingglass")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(.orange)
+                                ForEach(matchedRows.prefix(5), id: \.persistentModelID) { row in
+                                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                                        VStack(alignment: .leading, spacing: 1) {
+                                            Text(row.transactionDescription)
+                                                .font(.caption)
+                                                .lineLimit(1)
+                                            Text(row.transactionDate, format: .dateTime.month().day().year())
+                                                .font(.caption2)
+                                                .foregroundStyle(.secondary)
+                                        }
+                                        Spacer()
+                                        Text(row.amount, format: .currency(code: "USD"))
+                                            .font(.caption.weight(.semibold))
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    .padding(.vertical, 2)
+                                }
+                            }
+                            .padding(.top, 2)
                         }
                     }
                     .padding(.vertical, 4)

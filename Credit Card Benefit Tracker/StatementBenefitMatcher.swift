@@ -15,10 +15,18 @@ enum StatementBenefitMatcher {
     /// the benefit (by merchant keyword or detected category). Returns false for
     /// completed/ignored benefits and ones with no dollar value.
     static func hasMatch(card: UserCard, completion: BenefitCompletion) -> Bool {
-        guard !completion.isCompleted, !completion.isIgnored, completion.dollarAmount > 0 else { return false }
-        guard !card.statements.isEmpty else { return false }
+        !matchingRows(card: card, completion: completion).isEmpty
+    }
+
+    /// The statement rows in the benefit's current period that plausibly used it.
+    /// This is the single source of truth: `hasMatch` is just "is this non-empty".
+    /// Exposed so the UI can show the user exactly which transaction(s) the app
+    /// thinks satisfied the benefit.
+    static func matchingRows(card: UserCard, completion: BenefitCompletion) -> [StatementRow] {
+        guard !completion.isCompleted, !completion.isIgnored, completion.dollarAmount > 0 else { return [] }
+        guard !card.statements.isEmpty else { return [] }
         let allRows = card.statements.flatMap { $0.rows }
-        guard !allRows.isEmpty else { return false }
+        guard !allRows.isEmpty else { return [] }
 
         let periodDays: Double
         switch completion.benefitPeriod {
@@ -29,7 +37,7 @@ enum StatementBenefitMatcher {
         }
         let periodStart = completion.resetDate.addingTimeInterval(-periodDays * 86400)
         let rows = allRows.filter { $0.transactionDate >= periodStart && $0.transactionDate < completion.resetDate }
-        guard !rows.isEmpty else { return false }
+        guard !rows.isEmpty else { return [] }
 
         let nameLower = completion.benefitName.lowercased()
         let descLower = completion.benefitDescription.lowercased()
@@ -37,7 +45,7 @@ enum StatementBenefitMatcher {
             .first(where: { $0.id == card.catalogCardID })?
             .benefits.first(where: { $0.name == completion.benefitName })
 
-        return rows.contains { row in
+        return rows.filter { row in
             let txDesc = row.transactionDescription.lowercased()
             let txCat  = row.category
             if (nameLower.contains("uber") || descLower.contains("uber")) && txDesc.contains("uber") { return true }
