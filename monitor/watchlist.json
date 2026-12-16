@@ -1,12 +1,18 @@
 {
   "_comment": "Feeds watched by monitor/watch.py for benefit-change posts. Add issuer/card tag feeds from Doctor of Credit (https://www.doctorofcredit.com/tag/<slug>/feed/) or any WordPress RSS feed. include_keywords: a post must contain at least one (leave [] to keep all). exclude_keywords: drops offer/bonus noise. delay_seconds: pause between feed requests to be polite (DoC's robots.txt asks for a long crawl-delay; this is a daily few-feed poll, like an RSS reader). Tune freely.",
   "user_agent": "benefit-tracker-watch/1.0 (+https://github.com/ja-kubus/credit-card-benefit-tracker)",
-  "delay_seconds": 30,
+  "delay_seconds": 20,
   "feeds": [
     "https://www.doctorofcredit.com/tag/american-express/feed/",
     "https://www.doctorofcredit.com/tag/chase/feed/",
     "https://www.doctorofcredit.com/tag/capital-one/feed/",
-    "https://www.doctorofcredit.com/tag/citi/feed/"
+    "https://www.doctorofcredit.com/tag/citi/feed/",
+    "https://www.doctorofcredit.com/tag/bank-of-america/feed/",
+    "https://www.doctorofcredit.com/tag/wells-fargo/feed/",
+    "https://www.doctorofcredit.com/tag/us-bank/feed/",
+    "https://www.doctorofcredit.com/tag/u-s-bank/feed/",
+    "https://www.doctorofcredit.com/tag/barclays/feed/",
+    "https://www.doctorofcredit.com/tag/barclaycard/feed/"
   ],
   "include_keywords": [
     "benefit", "credit", "statement credit", "enhance", "adds", "added",
