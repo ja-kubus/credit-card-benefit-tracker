@@ -1,0 +1,1345 @@
+{
+  "cards" : [
+    {
+      "accentColor" : "#A8A9AD",
+      "imageName" : "amex_platinum",
+      "issuer" : "American Express",
+      "annualFee" : 895,
+      "name" : "Platinum Card",
+      "benefits" : [
+        {
+          "period" : "Monthly",
+          "description" : "$15/month in Uber Cash for U.S. rides & Uber Eats (bonus $20 in December = $200/year total). Add Platinum Card to Uber account and select an Amex card for your transaction.",
+          "dollarAmount" : 15,
+          "category" : "Miscellaneous",
+          "name" : "Uber Cash"
+        },
+        {
+          "period" : "Monthly",
+          "description" : "$10/month statement credit when you pay for auto-renewing Uber One membership with your Platinum Card ($120/year).",
+          "dollarAmount" : 10,
+          "category" : "Miscellaneous",
+          "name" : "Uber One Membership Credit"
+        },
+        {
+          "period" : "Monthly",
+          "description" : "Up to $25/month for Disney+, ESPN+, Hulu, The New York Times, Paramount+, Peacock, The Wall Street Journal, YouTube Premium, or YouTube TV ($300/year). Enrollment required.",
+          "dollarAmount" : 25,
+          "category" : "Entertainment",
+          "name" : "Digital Entertainment Credit"
+        },
+        {
+          "period" : "Monthly",
+          "description" : "Up to $12.95/month statement credit for one Walmart+ monthly membership (subject to auto-renewal) when you pay with the Platinum Card.",
+          "dollarAmount" : 12.95,
+          "category" : "Shopping",
+          "name" : "Walmart+ Membership Credit"
+        },
+        {
+          "period" : "Quarterly",
+          "description" : "Up to $100/quarter ($400/year) in statement credits for eligible purchases at U.S. Resy restaurants or other eligible Resy purchases. Enrollment required.",
+          "dollarAmount" : 100,
+          "category" : "Dining",
+          "name" : "Resy Dining Credit"
+        },
+        {
+          "period" : "Quarterly",
+          "description" : "Up to $75/quarter ($300/year) at U.S. lululemon retail stores (excluding outlets) and lululemon.com. Enrollment required.",
+          "dollarAmount" : 75,
+          "category" : "Shopping",
+          "name" : "lululemon Credit"
+        },
+        {
+          "period" : "Semi-Annually",
+          "description" : "Up to $300 semi-annually ($600/year) on prepaid Fine Hotels + Resorts®, The Hotel Collection, and Airbnb Luxe bookings made through AmexTravel.com or the Amex Travel App (Hotel Collection requires a 2-night minimum stay). Formerly the $600 Hotel Credit, now expanded to include Airbnb Luxe.",
+          "dollarAmount" : 300,
+          "category" : "Travel",
+          "name" : "Lodging Credit"
+        },
+        {
+          "period" : "Annually",
+          "description" : "Up to $209/year toward a CLEAR+ membership after paying with your Platinum Card. Helps you get through airport security faster at 55+ airports.",
+          "dollarAmount" : 209,
+          "category" : "Travel",
+          "name" : "CLEAR+ Membership Credit"
+        },
+        {
+          "period" : "Annually",
+          "description" : "Up to $200/year in statement credits for incidental airline fees (checked bags, in-flight refreshments, etc.) charged to your Platinum Card. Select one qualifying airline.",
+          "dollarAmount" : 200,
+          "category" : "Travel",
+          "name" : "Airline Fee Credit"
+        },
+        {
+          "period" : "Annually",
+          "description" : "Up to $120 statement credit every 4.5 years for Global Entry application fee ($100) or TSA PreCheck® application fee ($85).",
+          "dollarAmount" : 120,
+          "category" : "Travel",
+          "name" : "Global Entry / TSA PreCheck Credit"
+        },
+        {
+          "period" : "Semi-Annually",
+          "description" : "Up to $50 in statement credits at Saks Fifth Avenue or saks.com January–June, and up to $50 July–December ($100/year). Enrollment required.",
+          "dollarAmount" : 50,
+          "category" : "Shopping",
+          "name" : "Saks Fifth Avenue Credit"
+        },
+        {
+          "period" : "Annually",
+          "description" : "Up to 10 Delta Sky Club visits when flying on an eligible Delta flight.",
+          "dollarAmount" : 0,
+          "category" : "Travel",
+          "name" : "Delta Sky Club Visits"
+        },
+        {
+          "period" : "Annually",
+          "description" : "Enjoy complimentary Marriott Bonvoy Gold Elite Status.",
+          "dollarAmount" : 0,
+          "category" : "Travel",
+          "name" : "Marriott Bonvoy Gold Elite Status"
+        },
+        {
+          "period" : "Annually",
+          "description" : "Enjoy complimentary Hilton Honors Gold Status.",
+          "dollarAmount" : 0,
+          "category" : "Travel",
+          "name" : "Hilton Honors Gold Status"
+        },
+        {
+          "period" : "Annually",
+          "description" : "Explore select seats with over 30 participating airlines on designated flights with Platinum Member Airfares when booked through Amex Travel.",
+          "dollarAmount" : 0,
+          "category" : "Travel",
+          "name" : "Platinum Member Airfares"
+        },
+        {
+          "period" : "Annually",
+          "description" : "Enjoy 12 PM Check-In, $100 credit towards eligible charges, room upgrade upon arrival, wifi, breakfast for two, and guaranteed 4pm check-out at Fine Hotels + Resorts.",
+          "dollarAmount" : 0,
+          "category" : "Travel",
+          "name" : "Fine Hotels + Resorts Benefits"
+        }
+      ]
+    },
+    {
+      "accentColor" : "#C6973F",
+      "imageName" : "amex_gold",
+      "issuer" : "American Express",
+      "annualFee" : 325,
+      "name" : "Gold Card",
+      "benefits" : [
+        {
+          "period" : "Monthly",
+          "description" : "$10/month in Uber Cash for U.S. Uber rides or Uber Eats orders ($120/year). Add your Gold Card to your Uber account and select an Amex card for your transaction.",
+          "dollarAmount" : 10,
+          "category" : "Miscellaneous",
+          "name" : "Uber Cash"
+        },
+        {
+          "period" : "Monthly",
+          "description" : "Up to $10/month ($120/year) in statement credits at Grubhub, The Cheesecake Factory, Goldbelly, Wine.com, and Five Guys. Enrollment required.",
+          "dollarAmount" : 10,
+          "category" : "Dining",
+          "name" : "Dining Credit"
+        },
+        {
+          "period" : "Monthly",
+          "description" : "Up to $7/month ($84/year) in statement credits at U.S. Dunkin' locations after enrollment.",
+          "dollarAmount" : 7,
+          "category" : "Dining",
+          "name" : "Dunkin' Credit"
+        },
+        {
+          "period" : "Semi-Annually",
+          "description" : "Up to $50 semi-annually ($100/year) in statement credits at U.S. Resy restaurants. Enrollment required.",
+          "dollarAmount" : 50,
+          "category" : "Dining",
+          "name" : "Resy Credit"
+        },
+        {
+          "period" : "Annually",
+          "description" : "Complimentary Hertz Five Star Status",
+          "dollarAmount" : 0,
+          "category" : "Miscellaneous",
+          "name" : "Hertz Five Star Status"
+        },
+        {
+          "period" : "Annually",
+          "description" : "Enjoy $100 credit for eligible charges at hotels part of The Hotel Collection during a two-night minimum stay.",
+          "dollarAmount" : 100,
+          "category" : "Travel",
+          "name" : "The Hotel Collection"
+        }
+      ]
+    },
+    {
+      "accentColor" : "#007BC1",
+      "imageName" : "amex_bcp",
+      "issuer" : "American Express",
+      "annualFee" : 95,
+      "name" : "Blue Cash Preferred",
+      "benefits" : [
+        {
+          "period" : "Monthly",
+          "description" : "Up to $10/month ($120/year) in statement credits for Disney+, Hulu, or ESPN+ bundle subscription purchases at DisneyPlus.com, Hulu.com, or Stream.ESPN.com. Enrollment required.",
+          "dollarAmount" : 10,
+          "category" : "Entertainment",
+          "name" : "Disney Bundle Credit"
+        }
+      ]
+    },
+    {
+      "accentColor" : "#1A2B5E",
+      "imageName" : "amex_hilton_aspire",
+      "issuer" : "American Express",
+      "annualFee" : 550,
+      "name" : "Hilton Honors Aspire Card",
+      "benefits" : [
+        {
+          "period" : "Semi-Annually",
+          "description" : "Up to $200 in statement credits semi-annually ($400/year) for eligible purchases at Hilton Resorts worldwide charged to your Aspire Card.",
+          "dollarAmount" : 200,
+          "category" : "Travel",
+          "name" : "Hilton Resort Credit"
+        },
+        {
+          "period" : "Quarterly",
+          "description" : "Up to $50 each quarter ($200/year) in statement credits for eligible flight purchases booked directly with airlines or through amextravel.com.",
+          "dollarAmount" : 50,
+          "category" : "Travel",
+          "name" : "Flight Credit"
+        },
+        {
+          "period" : "Annually",
+          "description" : "Earn one Free Night Reward each card anniversary year, redeemable at most Hilton portfolio properties worldwide. Its value depends on the property and date (a night could be worth $100 or $1,000+), so we estimate it at ~$400 for tracking purposes.",
+          "dollarAmount" : 400,
+          "category" : "Travel",
+          "name" : "Free Night Reward"
+        },
+        {
+          "period" : "Annually",
+          "description" : "$209 annually for CLEAR+. See terms and conditions.",
+          "dollarAmount" : 209,
+          "category" : "Travel",
+          "name" : "CLEAR+ Credit"
+        }
+      ]
+    },
+    {
+      "accentColor" : "#2A4078",
+      "imageName" : "amex_hilton_surpass",
+      "issuer" : "American Express",
+      "annualFee" : 150,
+      "name" : "Hilton Honors Surpass Card",
+      "benefits" : [
+        {
+          "period" : "Annually",
+          "description" : "Earn one Free Night Reward after spending $15,000 on eligible purchases on your Card in a calendar year (up to 100,000 Hilton Honors points value).",
+          "dollarAmount" : 0,
+          "category" : "Travel",
+          "name" : "Hilton Honors Free Night Reward"
+        },
+        {
+          "period" : "Quarterly",
+          "description" : "Up to $50/quarter ($200/year) in statement credits for eligible purchases at Hilton Honors participating hotels, including rooms, dining, and spa, when using your Surpass Card.",
+          "dollarAmount" : 50,
+          "category" : "Miscellaneous",
+          "name" : "Hilton Credit"
+        },
+        {
+          "period" : "Annually",
+          "description" : "Earn complimentary status with National Car Rental including perks like Execute Area Access.",
+          "dollarAmount" : 0,
+          "category" : "Travel",
+          "name" : "Nation Car Rental Emerald Clb Executive Status"
+        }
+      ]
+    },
+    {
+      "accentColor" : "#3C5A9A",
+      "imageName" : "amex_hilton_honors",
+      "issuer" : "American Express",
+      "annualFee" : 0,
+      "name" : "Hilton Honors Card",
+      "benefits" : [
+        {
+          "period" : "Annually",
+          "description" : "Enjoy complimentary Hilton Honors Silver Status",
+          "dollarAmount" : 0,
+          "category" : "Travel",
+          "name" : "Hilton Honors Silver Status"
+        }
+      ]
+    },
+    {
+      "accentColor" : "#1A1A2E",
+      "imageName" : "chase_csr",
+      "issuer" : "Chase",
+      "annualFee" : 795,
+      "name" : "Sapphire Reserve",
+      "benefits" : [
+        {
+          "period" : "Annually",
+          "description" : "Up to $300/year in statement credits automatically applied to travel purchases (taxis, Uber, trains, flights, hotels, campground fees, and more).",
+          "dollarAmount" : 300,
+          "category" : "Travel",
+          "name" : "Annual Travel Credit"
+        },
+        {
+          "period" : "Annually",
+          "description" : "Up to $120 statement credit every 4 years for Global Entry, TSA PreCheck®, or NEXUS application fee.",
+          "dollarAmount" : 120,
+          "category" : "Travel",
+          "name" : "Global Entry / TSA PreCheck / NEXUS Credit"
+        },
+        {
+          "period" : "Annually",
+          "description" : "Up to $500 toward bookings at The Edit — 1,000+ high-end hotels and resorts through Chase Travel, with complimentary benefits like $100 property credit, breakfast for two, a room upgrade and more. Two-night minimum, max of $250 per transaction.",
+          "dollarAmount" : 500,
+          "category" : "Travel",
+          "name" : "The Edit Hotel Credit"
+        },
+        {
+          "period" : "Semi-Annually",
+          "description" : "Up to $150 semi-annually ($300/year) for dining at restaurants participating in the Sapphire Reserve Exclusive Tables program.",
+          "dollarAmount" : 150,
+          "category" : "Dining",
+          "name" : "Sapphire Reserve Exclusive Tables Dining Credit"
+        },
+        {
+          "period" : "Annually",
+          "description" : "$250 in statement credit for stays with IHG, Montage, Pendy, Omni, and more. Two-night minimum required. Can stack with the Edit!",
+          "dollarAmount" : 250,
+          "category" : "Travel",
+          "name" : "$250 Credit Chase Travel Hotels"
+        },
+        {
+          "period" : "Annually",
+          "description" : "Enjoy Platinum Elite Status by linking your IHG One Rewards membership.",
+          "dollarAmount" : 0,
+          "category" : "Travel",
+          "name" : "IHG One Rewards Platinum Elite Status"
+        },
+        {
+          "period" : "Annually",
+          "description" : "Receive $120 every four years as a reimbursement for the application fee at any of these partners.",
+          "dollarAmount" : 120,
+          "category" : "Travel",
+          "name" : "Global Entry, TSA PreCheck, or NEXUS credit"
+        },
+        {
+          "period" : "Semi-Annually",
+          "description" : "Up to $150 semi-annually ($300/year) for ticket purchases on StubHub and viagogo.",
+          "dollarAmount" : 150,
+          "category" : "Entertainment",
+          "name" : "StubHub / viagogo Credit"
+        },
+        {
+          "period" : "Annually",
+          "description" : "Complimentary subscriptions to Apple TV and Apple Music, a value of $288 annually.",
+          "dollarAmount" : 288,
+          "category" : "Entertainment",
+          "name" : "Apple TV+ & Apple Music Credit"
+        },
+        {
+          "period" : "Monthly",
+          "description" : "Up to $10/month ($120/year) in Lyft credits through September 30, 2027.",
+          "dollarAmount" : 10,
+          "category" : "Travel",
+          "name" : "Lyft Credit"
+        },
+        {
+          "period" : "Monthly",
+          "description" : "$15/month promo on restaurant DoorDash orders.",
+          "dollarAmount" : 15,
+          "category" : "Dining",
+          "name" : "DoorDash Restaurant Credit"
+        },
+        {
+          "period" : "Monthly",
+          "description" : "Two $10/month promos ($20/month) on non-restaurant DoorDash orders (groceries, beauty, electronics, etc.).",
+          "dollarAmount" : 20,
+          "category" : "Miscellaneous",
+          "name" : "DoorDash Non-Restaurant Credit"
+        },
+        {
+          "period" : "Annually",
+          "description" : "Complimentary DashPass subscription (value ~$10/month) unlocking $0 delivery fees and lower service fees. Activate by 12/31/27.",
+          "dollarAmount" : 120,
+          "category" : "Miscellaneous",
+          "name" : "Complimentary DashPass"
+        },
+        {
+          "period" : "Monthly",
+          "description" : "Up to $10/month ($120/year) toward an eligible Peloton membership.",
+          "dollarAmount" : 10,
+          "category" : "Shopping",
+          "name" : "Peloton Credit"
+        },
+        {
+          "period" : "Annually",
+          "description" : "Enjoy complimentary access to every Chase Sapphire Lounge by The Club with up to two guests, plus access to 1,300+ Priority Pass lounges worldwide.",
+          "dollarAmount" : 0,
+          "category" : "Travel",
+          "name" : "Chase Sapphire Reserve Lounge Network"
+        }
+      ]
+    },
+    {
+      "accentColor" : "#4A90D9",
+      "imageName" : "chase_csp",
+      "issuer" : "Chase",
+      "annualFee" : 95,
+      "name" : "Sapphire Preferred",
+      "benefits" : [
+        {
+          "period" : "Annually",
+          "description" : "Up to $100/year in statement credits for hotel stays purchased through Chase Travel℠. Applied each account anniversary year. (Doubled from $50 in the June 2026 refresh.)",
+          "dollarAmount" : 100,
+          "category" : "Travel",
+          "name" : "Annual Hotel Credit"
+        },
+        {
+          "period" : "Annually",
+          "description" : "Up to $120 statement credit every 4 years for Global Entry, TSA PreCheck®, or NEXUS application fee. Added in the June 2026 refresh.",
+          "dollarAmount" : 120,
+          "category" : "Travel",
+          "name" : "Global Entry / TSA PreCheck / NEXUS Credit"
+        },
+        {
+          "period" : "Annually",
+          "description" : "Complimentary Apple TV+ subscription for one year. Must activate by 12/31/2026.",
+          "dollarAmount" : 0,
+          "category" : "Entertainment",
+          "name" : "Apple TV+ Subscription"
+        },
+        {
+          "period" : "Monthly",
+          "description" : "Complimentary DashPass subscription (value ~$10/month) unlocking $0 delivery fees and lower service fees. Activate by 12/31/27.",
+          "dollarAmount" : 10,
+          "category" : "Miscellaneous",
+          "name" : "DoorDash DashPass Credit"
+        },
+        {
+          "period" : "Monthly",
+          "description" : "Enjoy $10 a month to save on orders through DoorDash.",
+          "dollarAmount" : 10,
+          "category" : "Miscellaneous",
+          "name" : "DashPass Spend Credit"
+        }
+      ]
+    },
+    {
+      "accentColor" : "#2C5F8A",
+      "imageName" : "chase_cfu",
+      "issuer" : "Chase",
+      "annualFee" : 0,
+      "name" : "Freedom Unlimited",
+      "benefits" : [
+
+      ]
+    },
+    {
+      "accentColor" : "#1A4B73",
+      "imageName" : "chase_cff",
+      "issuer" : "Chase",
+      "annualFee" : 0,
+      "name" : "Freedom Flex",
+      "benefits" : [
+        {
+          "period" : "Quarterly",
+          "description" : "5% cash back on up to $1,500 in combined purchases in rotating quarterly categories (e.g., grocery stores, gas stations, select streaming, Amazon, etc.). Activation required each quarter.",
+          "dollarAmount" : 75,
+          "category" : "Shopping",
+          "name" : "5% Quarterly Rotating Categories"
+        }
+      ]
+    },
+    {
+      "accentColor" : "#FF9900",
+      "imageName" : "chase_amazon_prime",
+      "issuer" : "Chase",
+      "annualFee" : 0,
+      "name" : "Amazon Prime Visa",
+      "benefits" : [
+
+      ]
+    },
+    {
+      "accentColor" : "#CC0001",
+      "imageName" : "cap1_venturex",
+      "issuer" : "Capital One",
+      "annualFee" : 395,
+      "name" : "Venture X",
+      "benefits" : [
+        {
+          "period" : "Annually",
+          "description" : "Up to $300/year credit for bookings through Capital One Travel portal. Applied automatically.",
+          "dollarAmount" : 300,
+          "category" : "Travel",
+          "name" : "Annual Travel Credit"
+        },
+        {
+          "period" : "Annually",
+          "description" : "Earn 10,000 bonus miles (= $100 toward travel) every year starting on your first anniversary.",
+          "dollarAmount" : 100,
+          "category" : "Travel",
+          "name" : "Anniversary Miles Bonus"
+        },
+        {
+          "period" : "Annually",
+          "description" : "Up to $120 statement credit every 4 years for Global Entry or TSA PreCheck® application fee.",
+          "dollarAmount" : 120,
+          "category" : "Travel",
+          "name" : "Global Entry / TSA PreCheck Credit"
+        },
+        {
+          "period" : "Annually",
+          "description" : "Complimentary access to the Capital One Lounge and Priority Pass Lounges.",
+          "dollarAmount" : 0,
+          "category" : "Travel",
+          "name" : "Capital One Lounge Network"
+        },
+        {
+          "period" : "Annually",
+          "description" : "Enjoy complimentary access to the Hertz President's Circle.",
+          "dollarAmount" : 0,
+          "category" : "Travel",
+          "name" : "Herz President's Circle Status"
+        },
+        {
+          "period" : "Annually",
+          "description" : "Enjoy $100 credit for experiences at eligible hotels.",
+          "dollarAmount" : 100,
+          "category" : "Travel",
+          "name" : "Premier Hotel $100 Credit"
+        },
+        {
+          "period" : "Annually",
+          "description" : "Enjoy $50 credit for experiences at eligible hotels.",
+          "dollarAmount" : 50,
+          "category" : "Travel",
+          "name" : "Lifestyle Hotel $50 Credit"
+        },
+        {
+          "period" : "Annually",
+          "description" : "Enjoy a complimentary subscription to PRIOR magazine.",
+          "dollarAmount" : 149,
+          "category" : "Shopping",
+          "name" : "PRIOR Subscription"
+        },
+        {
+          "period" : "Annually",
+          "description" : "50% off the Enthusiast membership for up to two years.",
+          "dollarAmount" : 220,
+          "category" : "Shopping",
+          "name" : "Discounted Membership to the Cultivist"
+        }
+      ]
+    },
+    {
+      "accentColor" : "#9B0000",
+      "imageName" : "cap1_venture",
+      "issuer" : "Capital One",
+      "annualFee" : 95,
+      "name" : "Venture",
+      "benefits" : [
+        {
+          "period" : "Annually",
+          "description" : "Up to $120 statement credit every 4 years for Global Entry or TSA PreCheck® application fee.",
+          "dollarAmount" : 120,
+          "category" : "Travel",
+          "name" : "Global Entry / TSA PreCheck Credit"
+        }
+      ]
+    },
+    {
+      "accentColor" : "#7B2D8B",
+      "imageName" : "cap1_savorone",
+      "issuer" : "Capital One",
+      "annualFee" : 0,
+      "name" : "SavorOne",
+      "benefits" : [
+
+      ]
+    },
+    {
+      "accentColor" : "00529B",
+      "imageName" : "citi_strata_premier",
+      "issuer" : "Citi",
+      "annualFee" : 95,
+      "name" : "Strata Premier",
+      "benefits" : [
+        {
+          "period" : "Annually",
+          "description" : "$100 off a single hotel stay of $500 or more (excluding taxes and fees) booked through thankyou.com once per calendar year.",
+          "dollarAmount" : 100,
+          "category" : "Travel",
+          "name" : "Annual Hotel Savings Benefit"
+        },
+        {
+          "period" : "Annually",
+          "description" : "$100 experience credit, breakfast for two, and free wifi at select hotels.",
+          "dollarAmount" : 100,
+          "category" : "Travel",
+          "name" : "The Reserve from Citi"
+        }
+      ]
+    },
+    {
+      "accentColor" : "#003087",
+      "imageName" : "citi_doublecash",
+      "issuer" : "Citi",
+      "annualFee" : 0,
+      "name" : "Double Cash",
+      "benefits" : [
+
+      ]
+    },
+    {
+      "accentColor" : "#888888",
+      "imageName" : "apple_card",
+      "issuer" : "Apple",
+      "annualFee" : 0,
+      "name" : "Apple Card",
+      "benefits" : [
+
+      ]
+    },
+    {
+      "accentColor" : "#FF6600",
+      "imageName" : "discover_it",
+      "issuer" : "Discover",
+      "annualFee" : 0,
+      "name" : "it Cash Back",
+      "benefits" : [
+        {
+          "period" : "Quarterly",
+          "description" : "5% cash back on up to $1,500 in purchases each quarter in rotating categories (e.g., grocery stores, restaurants, gas stations, Amazon). Activation required each quarter.",
+          "dollarAmount" : 75,
+          "category" : "Shopping",
+          "name" : "5% Quarterly Rotating Categories"
+        }
+      ]
+    },
+    {
+      "accentColor" : "#CD1409",
+      "imageName" : "wf_autograph_journey",
+      "issuer" : "Wells Fargo",
+      "annualFee" : 95,
+      "name" : "Autograph Journey",
+      "benefits" : [
+        {
+          "period" : "Annually",
+          "description" : "Up to $50/year in statement credits toward airline purchases (airfare, seat upgrades, in-flight purchases, and more).",
+          "dollarAmount" : 50,
+          "category" : "Travel",
+          "name" : "Annual Airline Credit"
+        },
+        {
+          "period" : "Annually",
+          "description" : "Earn an additional $50 statement credit when you spend $50 or more on hotel purchases in a calendar year.",
+          "dollarAmount" : 50,
+          "category" : "Travel",
+          "name" : "Annual Hotel Credit"
+        }
+      ]
+    },
+    {
+      "accentColor" : "#E31837",
+      "imageName" : "boa_premium_elite",
+      "issuer" : "Bank of America",
+      "annualFee" : 550,
+      "name" : "Premium Rewards Elite",
+      "benefits" : [
+        {
+          "period" : "Annually",
+          "description" : "Up to $300/year in statement credits for incidental airline purchases (seat upgrades, baggage fees, lounge day passes, etc.).",
+          "dollarAmount" : 300,
+          "category" : "Travel",
+          "name" : "Airline Incidental Credit"
+        },
+        {
+          "period" : "Annually",
+          "description" : "Up to $150/year for qualifying lifestyle purchases (fitness clubs, streaming services, and more).",
+          "dollarAmount" : 150,
+          "category" : "Shopping",
+          "name" : "Lifestyle Credit"
+        },
+        {
+          "period" : "Annually",
+          "description" : "Up to $100 credit every 4 years for Global Entry or TSA PreCheck® application fee.",
+          "dollarAmount" : 100,
+          "category" : "Travel",
+          "name" : "Global Entry / TSA PreCheck Credit"
+        }
+      ]
+    },
+    {
+      "accentColor" : "#002244",
+      "imageName" : "usb_altitude_reserve",
+      "issuer" : "U.S. Bank",
+      "annualFee" : 400,
+      "name" : "Altitude Reserve",
+      "benefits" : [
+        {
+          "period" : "Annually",
+          "description" : "Up to $325/year in statement credits for eligible mobile wallet (Apple Pay, Google Pay, Samsung Pay) and travel purchases. Automatically applied.",
+          "dollarAmount" : 325,
+          "category" : "Travel",
+          "name" : "Real-Time Mobile Wallet & Travel Credit"
+        }
+      ]
+    },
+    {
+      "accentColor" : "#007BC1",
+      "imageName" : "amex_blue_cash_everyday",
+      "issuer" : "American Express",
+      "annualFee" : 0,
+      "name" : "Blue Cash Everyday",
+      "benefits" : [
+
+      ]
+    },
+    {
+      "accentColor" : "#0B5D3B",
+      "imageName" : "amex_green",
+      "issuer" : "American Express",
+      "annualFee" : 150,
+      "name" : "Green Card",
+      "benefits" : [
+
+      ]
+    },
+    {
+      "accentColor" : "#1A2B5E",
+      "imageName" : "amex_delta_reserve",
+      "issuer" : "American Express",
+      "annualFee" : 650,
+      "name" : "Delta SkyMiles Reserve",
+      "benefits" : [
+        {
+          "period" : "Annually",
+          "description" : "Receive an annual companion certificate after renewal, valid on eligible Delta flights. Terms apply.",
+          "dollarAmount" : 0,
+          "category" : "Travel",
+          "name" : "Annual Companion Certificate"
+        }
+      ]
+    },
+    {
+      "accentColor" : "#2B4A7A",
+      "imageName" : "amex_delta_platinum",
+      "issuer" : "American Express",
+      "annualFee" : 350,
+      "name" : "Delta SkyMiles Platinum",
+      "benefits" : [
+        {
+          "period" : "Monthly",
+          "description" : "Up to $10/month in statement credits for eligible U.S. rideshare purchases.",
+          "dollarAmount" : 10,
+          "category" : "Travel",
+          "name" : "Rideshare Credit"
+        },
+        {
+          "period" : "Annually",
+          "description" : "Receive an annual companion certificate after renewal, valid on eligible Delta flights. Terms apply.",
+          "dollarAmount" : 0,
+          "category" : "Travel",
+          "name" : "Annual Companion Certificate"
+        }
+      ]
+    },
+    {
+      "accentColor" : "#B38A2E",
+      "imageName" : "amex_delta_gold",
+      "issuer" : "American Express",
+      "annualFee" : 150,
+      "name" : "Delta SkyMiles Gold",
+      "benefits" : [
+
+      ]
+    },
+    {
+      "accentColor" : "#B08D57",
+      "imageName" : "chase_marriott_boundless",
+      "issuer" : "Chase",
+      "annualFee" : 95,
+      "name" : "Marriott Bonvoy Boundless",
+      "benefits" : [
+        {
+          "period" : "Annually",
+          "description" : "Receive one Free Night Award each card anniversary year. Redeemable at eligible Marriott Bonvoy properties, subject to terms.",
+          "dollarAmount" : 0,
+          "category" : "Travel",
+          "name" : "Annual Free Night Award"
+        }
+      ]
+    },
+    {
+      "accentColor" : "#8C6A3D",
+      "imageName" : "chase_marriott_bountiful",
+      "issuer" : "Chase",
+      "annualFee" : 250,
+      "name" : "Marriott Bonvoy Bountiful",
+      "benefits" : [
+        {
+          "period" : "Annually",
+          "description" : "Receive one Free Night Award each card anniversary year. Redeemable at eligible Marriott Bonvoy properties, subject to terms.",
+          "dollarAmount" : 0,
+          "category" : "Travel",
+          "name" : "Annual Free Night Award"
+        }
+      ]
+    },
+    {
+      "accentColor" : "#6B4E2E",
+      "imageName" : "chase_marriott_bold",
+      "issuer" : "Chase",
+      "annualFee" : 0,
+      "name" : "Marriott Bonvoy Bold",
+      "benefits" : [
+
+      ]
+    },
+    {
+      "accentColor" : "#7A5A44",
+      "imageName" : "amex_marriott_bevy",
+      "issuer" : "American Express",
+      "annualFee" : 250,
+      "name" : "Marriott Bonvoy Bevy",
+      "benefits" : [
+        {
+          "period" : "Annually",
+          "description" : "Receive an annual Free Night Award after account anniversary, subject to terms and eligible properties.",
+          "dollarAmount" : 0,
+          "category" : "Travel",
+          "name" : "Annual Free Night Award"
+        }
+      ]
+    },
+    {
+      "accentColor" : "#4C3A2D",
+      "imageName" : "amex_marriott_brilliant",
+      "issuer" : "American Express",
+      "annualFee" : 650,
+      "name" : "Marriott Bonvoy Brilliant",
+      "benefits" : [
+        {
+          "period" : "Annually",
+          "description" : "Receive an annual Free Night Award after account anniversary, subject to terms and eligible properties.",
+          "dollarAmount" : 0,
+          "category" : "Travel",
+          "name" : "Annual Free Night Award"
+        }
+      ]
+    },
+    {
+      "accentColor" : "#B3B3B3",
+      "imageName" : "cap1_platinum",
+      "issuer" : "Capital One",
+      "annualFee" : 0,
+      "name" : "Platinum",
+      "benefits" : [
+
+      ]
+    },
+    {
+      "accentColor" : "#2E5B87",
+      "imageName" : "cap1_quicksilver",
+      "issuer" : "Capital One",
+      "annualFee" : 0,
+      "name" : "Quicksilver",
+      "benefits" : [
+
+      ]
+    },
+    {
+      "accentColor" : "#355C7D",
+      "imageName" : "cap1_quicksilverone",
+      "issuer" : "Capital One",
+      "annualFee" : 39,
+      "name" : "QuicksilverOne",
+      "benefits" : [
+
+      ]
+    },
+    {
+      "accentColor" : "#8A1F44",
+      "imageName" : "cap1_savor",
+      "issuer" : "Capital One",
+      "annualFee" : 0,
+      "name" : "Savor",
+      "benefits" : [
+
+      ]
+    },
+    {
+      "accentColor" : "#A00000",
+      "imageName" : "cap1_ventureone",
+      "issuer" : "Capital One",
+      "annualFee" : 0,
+      "name" : "VentureOne",
+      "benefits" : [
+
+      ]
+    },
+    {
+      "accentColor" : "#4C6A8A",
+      "imageName" : "cap1_quicksilver_secured",
+      "issuer" : "Capital One",
+      "annualFee" : 0,
+      "name" : "Quicksilver Secured Rewards",
+      "benefits" : [
+
+      ]
+    },
+    {
+      "accentColor" : "#8F8F8F",
+      "imageName" : "cap1_platinum_secured",
+      "issuer" : "Capital One",
+      "annualFee" : 0,
+      "name" : "Platinum Secured",
+      "benefits" : [
+
+      ]
+    },
+    {
+      "accentColor" : "#E20074",
+      "imageName" : "cap1_tmobile_visa",
+      "issuer" : "Capital One",
+      "annualFee" : 0,
+      "name" : "T-Mobile Visa",
+      "benefits" : [
+
+      ]
+    },
+    {
+      "accentColor" : "#5B3E96",
+      "imageName" : "cap1_kohls_rewards",
+      "issuer" : "Capital One",
+      "annualFee" : 0,
+      "name" : "Kohl's Rewards Visa",
+      "benefits" : [
+
+      ]
+    },
+    {
+      "accentColor" : "#2D5B3A",
+      "imageName" : "cap1_rei_coop",
+      "issuer" : "Capital One",
+      "annualFee" : 0,
+      "name" : "REI Co-op Mastercard",
+      "benefits" : [
+
+      ]
+    },
+    {
+      "accentColor" : "#9B6B4A",
+      "imageName" : "cap1_pottery_barn_key_rewards",
+      "issuer" : "Capital One",
+      "annualFee" : 0,
+      "name" : "Pottery Barn Key Rewards Visa",
+      "benefits" : [
+
+      ]
+    },
+    {
+      "accentColor" : "#6B4E3D",
+      "imageName" : "cap1_williams_sonoma_key_rewards",
+      "issuer" : "Capital One",
+      "annualFee" : 0,
+      "name" : "Williams Sonoma Key Rewards Visa",
+      "benefits" : [
+
+      ]
+    },
+    {
+      "accentColor" : "#8B6B4A",
+      "imageName" : "cap1_west_elm_key_rewards",
+      "issuer" : "Capital One",
+      "annualFee" : 0,
+      "name" : "West Elm Key Rewards Visa",
+      "benefits" : [
+
+      ]
+    },
+    {
+      "accentColor" : "#7B5B3A",
+      "imageName" : "cap1_key_rewards",
+      "issuer" : "Capital One",
+      "annualFee" : 0,
+      "name" : "Key Rewards Visa",
+      "benefits" : [
+
+      ]
+    },
+    {
+      "accentColor" : "#6A7BA2",
+      "imageName" : "citi_diamond_preferred",
+      "issuer" : "Citi",
+      "annualFee" : 0,
+      "name" : "Diamond Preferred",
+      "benefits" : [
+
+      ]
+    },
+    {
+      "accentColor" : "#0A6CB6",
+      "imageName" : "citi_strata",
+      "issuer" : "Citi",
+      "annualFee" : 0,
+      "name" : "Strata",
+      "benefits" : [
+
+      ]
+    },
+    {
+      "accentColor" : "#0E8A66",
+      "imageName" : "citi_custom_cash",
+      "issuer" : "Citi",
+      "annualFee" : 0,
+      "name" : "Custom Cash",
+      "benefits" : [
+
+      ]
+    },
+    {
+      "accentColor" : "#0057A8",
+      "imageName" : "citi_aadvantage_platinum_select",
+      "issuer" : "Citi",
+      "annualFee" : 99,
+      "name" : "AAdvantage Platinum Select",
+      "benefits" : [
+        {
+          "period" : "Annually",
+          "description" : "Preferred boarding on eligible American Airlines flights.",
+          "dollarAmount" : 0,
+          "category" : "Travel",
+          "name" : "Preferred Boarding"
+        }
+      ]
+    },
+    {
+      "accentColor" : "#7A4E2D",
+      "imageName" : "citi_aadvantage_mileup",
+      "issuer" : "Citi",
+      "annualFee" : 0,
+      "name" : "AAdvantage MileUp",
+      "benefits" : [
+
+      ]
+    },
+    {
+      "accentColor" : "#7A7A7A",
+      "imageName" : "citi_simplicity",
+      "issuer" : "Citi",
+      "annualFee" : 0,
+      "name" : "Simplicity",
+      "benefits" : [
+
+      ]
+    },
+    {
+      "accentColor" : "#00558C",
+      "imageName" : "citi_costco_anywhere",
+      "issuer" : "Citi",
+      "annualFee" : 0,
+      "name" : "Costco Anywhere Visa",
+      "benefits" : [
+
+      ]
+    },
+    {
+      "accentColor" : "#5E6A71",
+      "imageName" : "citi_secured_mastercard",
+      "issuer" : "Citi",
+      "annualFee" : 0,
+      "name" : "Secured Mastercard",
+      "benefits" : [
+
+      ]
+    },
+    {
+      "accentColor" : "#0057B8",
+      "imageName" : "citi_att_points_plus",
+      "issuer" : "Citi",
+      "annualFee" : 0,
+      "name" : "AT&T Points Plus",
+      "benefits" : [
+
+      ]
+    },
+    {
+      "accentColor" : "#4A7BA7",
+      "imageName" : "chase_freedom_rise",
+      "issuer" : "Chase",
+      "annualFee" : 0,
+      "name" : "Freedom Rise",
+      "benefits" : [
+
+      ]
+    },
+    {
+      "accentColor" : "#8A8F95",
+      "imageName" : "chase_slate",
+      "issuer" : "Chase",
+      "annualFee" : 0,
+      "name" : "Slate",
+      "benefits" : [
+
+      ]
+    },
+    {
+      "accentColor" : "#67727E",
+      "imageName" : "chase_slate_edge",
+      "issuer" : "Chase",
+      "annualFee" : 0,
+      "name" : "Slate Edge",
+      "benefits" : [
+
+      ]
+    },
+    {
+      "accentColor" : "#005DAA",
+      "imageName" : "chase_united_explorer",
+      "issuer" : "Chase",
+      "annualFee" : 150,
+      "name" : "United Explorer",
+      "benefits" : [
+        {
+          "period" : "Annually",
+          "description" : "Receive 2 United Club one-time passes each year.",
+          "dollarAmount" : 0,
+          "category" : "Miscellaneous",
+          "name" : "Annual United Club Passes"
+        }
+      ]
+    },
+    {
+      "accentColor" : "#003A70",
+      "imageName" : "chase_united_quest",
+      "issuer" : "Chase",
+      "annualFee" : 350,
+      "name" : "United Quest",
+      "benefits" : [
+        {
+          "period" : "Annually",
+          "description" : "Receive a $200 United travel credit each cardmember year.",
+          "dollarAmount" : 200,
+          "category" : "Travel",
+          "name" : "United Travel Credit"
+        },
+        {
+          "period" : "Annually",
+          "description" : "Receive an annual 10,000-mile award flight discount.",
+          "dollarAmount" : 0,
+          "category" : "Travel",
+          "name" : "Annual Award Flight Discount"
+        }
+      ]
+    },
+    {
+      "accentColor" : "#005DAA",
+      "imageName" : "chase_united_gateway",
+      "issuer" : "Chase",
+      "annualFee" : 0,
+      "name" : "United Gateway",
+      "benefits" : [
+
+      ]
+    },
+    {
+      "accentColor" : "#002B49",
+      "imageName" : "chase_united_club",
+      "issuer" : "Chase",
+      "annualFee" : 695,
+      "name" : "United Club",
+      "benefits" : [
+
+      ]
+    },
+    {
+      "accentColor" : "#0078BE",
+      "imageName" : "chase_southwest_plus",
+      "issuer" : "Chase",
+      "annualFee" : 99,
+      "name" : "Southwest Rapid Rewards Plus",
+      "benefits" : [
+
+      ]
+    },
+    {
+      "accentColor" : "#00529B",
+      "imageName" : "chase_southwest_priority",
+      "issuer" : "Chase",
+      "annualFee" : 229,
+      "name" : "Southwest Rapid Rewards Priority",
+      "benefits" : [
+
+      ]
+    },
+    {
+      "accentColor" : "#004A99",
+      "imageName" : "chase_southwest_premier",
+      "issuer" : "Chase",
+      "annualFee" : 149,
+      "name" : "Southwest Rapid Rewards Premier",
+      "benefits" : [
+
+      ]
+    },
+    {
+      "accentColor" : "#002F6C",
+      "imageName" : "chase_ihg_premier",
+      "issuer" : "Chase",
+      "annualFee" : 99,
+      "name" : "IHG One Rewards Premier",
+      "benefits" : [
+        {
+          "period" : "Annually",
+          "description" : "Receive a Free Night Reward each card anniversary year, subject to program terms.",
+          "dollarAmount" : 0,
+          "category" : "Miscellaneous",
+          "name" : "Annual Free Night Reward"
+        }
+      ]
+    },
+    {
+      "accentColor" : "#0C4DA2",
+      "imageName" : "chase_ihg_traveler",
+      "issuer" : "Chase",
+      "annualFee" : 0,
+      "name" : "IHG One Rewards Traveler",
+      "benefits" : [
+
+      ]
+    },
+    {
+      "accentColor" : "#0D6DB6",
+      "imageName" : "chase_world_of_hyatt",
+      "issuer" : "Chase",
+      "annualFee" : 95,
+      "name" : "World of Hyatt",
+      "benefits" : [
+        {
+          "period" : "Annually",
+          "description" : "Receive one Free Night Award each card anniversary year.",
+          "dollarAmount" : 0,
+          "category" : "Miscellaneous",
+          "name" : "Annual Free Night Award"
+        },
+        {
+          "period" : "Annually",
+          "description" : "Receive 5 tier-qualifying night credits each year.",
+          "dollarAmount" : 0,
+          "category" : "Miscellaneous",
+          "name" : "Tier-Qualifying Night Credits"
+        }
+      ]
+    },
+    {
+      "accentColor" : "#1E5AA8",
+      "imageName" : "chase_disney_inspire",
+      "issuer" : "Chase",
+      "annualFee" : 149,
+      "name" : "Disney Inspire Visa",
+      "benefits" : [
+
+      ]
+    },
+    {
+      "accentColor" : "#4A90E2",
+      "imageName" : "chase_disney_premier",
+      "issuer" : "Chase",
+      "annualFee" : 49,
+      "name" : "Disney Premier Visa",
+      "benefits" : [
+
+      ]
+    },
+    {
+      "accentColor" : "#7A7A7A",
+      "imageName" : "chase_disney_visa",
+      "issuer" : "Chase",
+      "annualFee" : 0,
+      "name" : "Disney Visa",
+      "benefits" : [
+
+      ]
+    },
+    {
+      "accentColor" : "#D71920",
+      "imageName" : "chase_aeroplan",
+      "issuer" : "Chase",
+      "annualFee" : 95,
+      "name" : "Aeroplan",
+      "benefits" : [
+
+      ]
+    },
+    {
+      "accentColor" : "#1B3A6B",
+      "imageName" : "chase_british_airways",
+      "issuer" : "Chase",
+      "annualFee" : 95,
+      "name" : "British Airways Visa Signature",
+      "benefits" : [
+
+      ]
+    },
+    {
+      "accentColor" : "#0B7A75",
+      "imageName" : "chase_aer_lingus",
+      "issuer" : "Chase",
+      "annualFee" : 95,
+      "name" : "Aer Lingus Visa Signature",
+      "benefits" : [
+
+      ]
+    },
+    {
+      "accentColor" : "#C8102E",
+      "imageName" : "chase_iberia",
+      "issuer" : "Chase",
+      "annualFee" : 95,
+      "name" : "Iberia Visa Signature",
+      "benefits" : [
+
+      ]
+    },
+    {
+      "accentColor" : "#FF3008",
+      "imageName" : "chase_doordash",
+      "issuer" : "Chase",
+      "annualFee" : 0,
+      "name" : "DoorDash Rewards Mastercard",
+      "benefits" : [
+        {
+          "period" : "Annually",
+          "description" : "Receive a complimentary DashPass membership, valued at $96/year.",
+          "dollarAmount" : 96,
+          "category" : "Miscellaneous",
+          "name" : "DashPass"
+        }
+      ]
+    },
+    {
+      "accentColor" : "#43B02A",
+      "imageName" : "chase_instacart",
+      "issuer" : "Chase",
+      "annualFee" : 0,
+      "name" : "Instacart Mastercard",
+      "benefits" : [
+        {
+          "period" : "Annually",
+          "description" : "Receive a $50 Instacart credit automatically upon approval.",
+          "dollarAmount" : 50,
+          "category" : "Miscellaneous",
+          "name" : "Approval Credit"
+        }
+      ]
+    }
+  ],
+  "version" : 1
+}
