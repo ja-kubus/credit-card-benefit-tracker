@@ -233,6 +233,11 @@ struct EarningsTabContent: View {
         card.feeYearBenefitUsage + benefitsClaimedValue + pointsDollarValue + card.manualClaimedValue
     }
 
+    /// Month + year the current fee year started (points are counted from here).
+    private var feeYearStartText: String {
+        card.currentFeeYearStart.formatted(.dateTime.month(.abbreviated).year())
+    }
+
     private var feeVsValueRow: some View {
         let potential = totalAnnualValue
         let claimed = claimedValue
@@ -253,14 +258,15 @@ struct EarningsTabContent: View {
             ProgressView(value: progress, total: 1.0)
                 .tint(fullyClaimed ? Color.appLeaf : Color.appCoral)
 
-            // Breakdown
+            // Breakdown — every piece of `claimedValue` is shown so the rows add
+            // up to the "Value Claimed" total. Benefits used = value banked from
+            // periods that already reset this fee year + the current in-progress
+            // period. Points are always shown (even $0) so it's clear they count
+            // toward recoup; the date clarifies why a $0 can appear.
+            let benefitsUsed = card.feeYearBenefitUsage + benefitsClaimedValue
             VStack(alignment: .leading, spacing: 4) {
-                if benefitsClaimedValue > 0 {
-                    breakdownRow(label: "Benefits used", value: benefitsClaimedValue, icon: "checkmark.circle.fill", color: .appLeaf)
-                }
-                if pointsDollarValue > 0 {
-                    breakdownRow(label: "Points earned (this fee year)", value: pointsDollarValue, icon: "sparkles", color: .purple)
-                }
+                breakdownRow(label: "Benefits used (this fee year)", value: benefitsUsed, icon: "checkmark.circle.fill", color: .appLeaf)
+                breakdownRow(label: "Points earned (since \(feeYearStartText))", value: pointsDollarValue, icon: "sparkles", color: .purple)
                 if card.manualClaimedValue > 0 {
                     breakdownRow(label: "Prior history", value: card.manualClaimedValue, icon: "clock.fill", color: .orange)
                 }
@@ -396,14 +402,65 @@ struct EarningsTabContent: View {
         }
     }
     
+    /// Format a cents-per-point value, e.g. 2.0 → "2¢", 0.5 → "0.5¢".
+    private func cents(_ value: Double) -> String {
+        value == value.rounded() ? String(format: "%.0f¢", value) : String(format: "%.1f¢", value)
+    }
+
+    /// Point-value (CPP) card: the program's target value plus a realistic range,
+    /// with a plain-English explainer. Cash back is shown as an exact 1¢.
+    @ViewBuilder
+    private func cppInfoBlock(program: (name: String, cpp: Double)) -> some View {
+        let isCash = CardRecommendationEngine.isCashBack(program.name)
+        let range = CardRecommendationEngine.cppRange(programName: program.name, target: program.cpp)
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Point value (CPP)")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.primary)
+                    Text(program.name)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text(isCash ? "1¢" : cents(range.target))
+                        .font(.headline.weight(.bold))
+                        .foregroundStyle(Color.appCoral)
+                    Text(isCash ? "exact" : "target")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            if !isCash {
+                Text("Typical range \(cents(range.low))–\(cents(range.target)) per point, depending on how you redeem.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Text("CPP = cents per point: what one point is worth when redeemed. Cash back is a flat 1¢. Points vary — transferring to airline/hotel partners usually gets the most; cashing out or gift cards get the least.")
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(14)
+        .background(Color(.secondarySystemGroupedBackground))
+        .clipShape(RoundedRectangle(cornerRadius: 14))
+    }
+
     private var earningSection: some View {
         let highlights = catalog.map { CreditCardCatalog.earningHighlights(for: $0) } ?? []
+        let program = CardRecommendationEngine.program(for: card)
 
         return VStack(alignment: .leading, spacing: 10) {
             Label("Earning Rates", systemImage: "percent")
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.primary)
                 .padding(.horizontal, 4)
+
+            if let program {
+                cppInfoBlock(program: program)
+            }
 
             VStack(alignment: .leading, spacing: 8) {
                 if highlights.isEmpty {

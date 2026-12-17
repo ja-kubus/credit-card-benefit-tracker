@@ -313,6 +313,35 @@ struct CardRecommendationEngine {
         ],
     ]
 
+    // MARK: - Points Valuation
+
+    /// Whether a program pays exact cash back (value is face value, no range).
+    static func isCashBack(_ programName: String) -> Bool {
+        programName == "Cash Back"
+    }
+
+    /// A rewards program's realistic per-point value range in cents. Cash back is
+    /// exact (1¢ floor = target). Points programs carry a range: redeem well and
+    /// you approach `target` (the program's typical/aspirational value we use for
+    /// the headline rate); redeem poorly — cash out, merchandise, gift cards — and
+    /// you fall toward `low`, which for many programs dips below 1¢. The floor is a
+    /// conservative estimate, not a guarantee, and is surfaced only alongside an
+    /// asterisk/explanation so the headline rate is never read as a promise.
+    static func cppRange(programName: String, target: Double) -> (low: Double, target: Double) {
+        if isCashBack(programName) { return (1.0, 1.0) }
+        // Round the floor to one decimal cent for display.
+        func floor(_ factor: Double) -> Double { (target * factor * 10).rounded() / 10 }
+        // Hotel loyalty points are worth the least and swing the most.
+        if target <= 0.8 { return (floor(0.6), target) }   // e.g. Hilton 0.5 → 0.3–0.5
+        // Transferable bank points & airline miles: a poor redemption can dip below 1¢.
+        return (floor(0.5), target)                        // e.g. Amex 2.0 → 1.0–2.0
+    }
+
+    /// The program (name + target cpp) backing a card, if any.
+    static func program(for card: UserCard) -> (name: String, cpp: Double)? {
+        programs[card.catalogCardID]
+    }
+
     // MARK: - Best Cards Logic
 
     struct CardResult {
@@ -371,8 +400,29 @@ struct CardRecommendationEngine {
 struct RecommendationsView: View {
     @Query private var userCards: [UserCard]
     @State private var excludePortalRates = false
+    @State private var cardTypeFilter: CardTypeFilter = .all
     // Tapping a category tile opens its full ranking (winner + runner-ups).
     @State private var detailSelection: CategorySelection?
+
+    enum CardTypeFilter: String, CaseIterable, Identifiable {
+        case all = "All cards"
+        case points = "Points cards"
+        case cashBack = "Cash back cards"
+        var id: String { rawValue }
+    }
+
+    /// Cards narrowed to the selected type (points vs cash back).
+    private var filteredCards: [UserCard] {
+        switch cardTypeFilter {
+        case .all: return userCards
+        case .points: return userCards.filter { !isCashBackCard($0) }
+        case .cashBack: return userCards.filter { isCashBackCard($0) }
+        }
+    }
+
+    private func isCashBackCard(_ card: UserCard) -> Bool {
+        CardRecommendationEngine.isCashBack(CardRecommendationEngine.program(for: card)?.name ?? "")
+    }
 
     var body: some View {
         NavigationStack {
@@ -388,6 +438,19 @@ struct RecommendationsView: View {
                 }
             }
             .navigationTitle("Best Card")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        Picker("Card type", selection: $cardTypeFilter) {
+                            ForEach(CardTypeFilter.allCases) { Text($0.rawValue).tag($0) }
+                        }
+                    } label: {
+                        Image(systemName: cardTypeFilter == .all ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
+                            .fontWeight(.semibold)
+                            .foregroundStyle(Color.appCoral)
+                    }
+                }
+            }
         }
     }
 
@@ -408,21 +471,30 @@ struct RecommendationsView: View {
                 .padding(12)
                 .background(RoundedRectangle(cornerRadius: 14).fill(Color(.secondarySystemGroupedBackground)))
 
-                // Two category tiles per row (square-ish) instead of one
-                // full-width section each.
-                LazyVGrid(
-                    columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)],
-                    spacing: 12
-                ) {
-                    ForEach(SpendingCategory.allCases, id: \.self) { category in
-                        let results = CardRecommendationEngine.bestCards(for: category, from: userCards, excludePortal: excludePortalRates)
-                        if !results.isEmpty {
-                            categoryTile(for: category, results: results)
+                if filteredCards.isEmpty {
+                    ContentUnavailableView(
+                        cardTypeFilter == .points ? "No Points Cards" : "No Cash Back Cards",
+                        systemImage: "creditcard",
+                        description: Text("None of your cards match this filter. Change the filter to see recommendations.")
+                    )
+                    .padding(.top, 24)
+                } else {
+                    // Two category tiles per row (square-ish) instead of one
+                    // full-width section each.
+                    LazyVGrid(
+                        columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)],
+                        spacing: 12
+                    ) {
+                        ForEach(SpendingCategory.allCases, id: \.self) { category in
+                            let results = CardRecommendationEngine.bestCards(for: category, from: filteredCards, excludePortal: excludePortalRates)
+                            if !results.isEmpty {
+                                categoryTile(for: category, results: results)
+                            }
                         }
                     }
                 }
 
-                Text("Point values are estimates based on typical transfer partner redemptions. Hilton/IHG points are worth less per point than Amex/Chase points. Cash back values are exact.")
+                Text("\(Image(systemName: "asterisk")) Points cards show the return at the program's target redemption value (e.g. 2¢/pt). Actual value varies — redeemed poorly, some points are worth less than 1¢. Tap a category for the full range. Cash back values are exact.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -434,7 +506,7 @@ struct RecommendationsView: View {
         .sheet(item: $detailSelection) { sel in
             CategoryRankingSheet(
                 category: sel.category,
-                results: CardRecommendationEngine.bestCards(for: sel.category, from: userCards, excludePortal: excludePortalRates),
+                results: CardRecommendationEngine.bestCards(for: sel.category, from: filteredCards, excludePortal: excludePortalRates),
                 multiplierText: multiplierString
             )
         }
@@ -469,7 +541,9 @@ struct RecommendationsView: View {
                         .font(.title3.bold())
                         .foregroundStyle(.primary)
                     Spacer()
-                    Text(String(format: "%.1f%%", top.effectiveReturnPct * 100))
+                    // Asterisk flags a points (estimated) return vs. exact cash back.
+                    Text(String(format: "%.1f%%", top.effectiveReturnPct * 100)
+                         + (CardRecommendationEngine.isCashBack(top.programName) ? "" : "*"))
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.green)
                 }
@@ -518,40 +592,68 @@ struct CategoryRankingSheet: View {
     let multiplierText: (Double) -> String
     @Environment(\.dismiss) private var dismiss
 
+    private var hasPointsCard: Bool {
+        results.contains { !CardRecommendationEngine.isCashBack($0.programName) }
+    }
+
+    /// Format a cents-per-point value, e.g. 2.0 → "2¢", 0.5 → "0.5¢".
+    private func cents(_ value: Double) -> String {
+        value == value.rounded()
+            ? String(format: "%.0f¢", value)
+            : String(format: "%.1f¢", value)
+    }
+
     var body: some View {
         NavigationStack {
             List {
-                ForEach(results.indices, id: \.self) { idx in
-                    let r = results[idx]
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(r.card.name)
-                                    .font(.body.weight(idx == 0 ? .semibold : .regular))
-                                Text(r.card.issuer)
-                                    .font(.caption)
+                Section {
+                    ForEach(results.indices, id: \.self) { idx in
+                        let r = results[idx]
+                        let isPoints = !CardRecommendationEngine.isCashBack(r.programName)
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(r.card.name)
+                                        .font(.body.weight(idx == 0 ? .semibold : .regular))
+                                    Text(r.card.issuer)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                                Spacer()
+                                VStack(alignment: .trailing, spacing: 2) {
+                                    Text(multiplierText(r.multiplier))
+                                        .font(.headline)
+                                    Text(String(format: "%.1f%% return", r.effectiveReturnPct * 100) + (isPoints ? "*" : ""))
+                                        .font(.caption.weight(.semibold))
+                                        .foregroundStyle(.green)
+                                }
+                            }
+                            Text(r.programName)
+                                .font(.caption2)
+                                .foregroundStyle(.tertiary)
+                            // For points cards, spell out the value range so the
+                            // headline % reads as a target, not a guarantee.
+                            if isPoints {
+                                let range = CardRecommendationEngine.cppRange(programName: r.programName, target: r.cpp)
+                                let lowPct = r.multiplier * range.low
+                                let highPct = r.multiplier * range.target
+                                Text("Est. \(cents(range.low))–\(cents(range.target))/pt · \(String(format: "%.1f", lowPct))–\(String(format: "%.1f", highPct))% back")
+                                    .font(.caption2.weight(.medium))
                                     .foregroundStyle(.secondary)
                             }
-                            Spacer()
-                            VStack(alignment: .trailing, spacing: 2) {
-                                Text(multiplierText(r.multiplier))
-                                    .font(.headline)
-                                Text(String(format: "%.1f%% return", r.effectiveReturnPct * 100))
-                                    .font(.caption.weight(.semibold))
-                                    .foregroundStyle(.green)
+                            if let note = r.portalNote {
+                                Label(note, systemImage: "info.circle")
+                                    .font(.caption2)
+                                    .foregroundStyle(.orange)
+                                    .fixedSize(horizontal: false, vertical: true)
                             }
                         }
-                        Text(r.programName)
-                            .font(.caption2)
-                            .foregroundStyle(.tertiary)
-                        if let note = r.portalNote {
-                            Label(note, systemImage: "info.circle")
-                                .font(.caption2)
-                                .foregroundStyle(.orange)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
+                        .listRowBackground(idx == 0 ? Color.appCoral.opacity(0.08) : Color.clear)
                     }
-                    .listRowBackground(idx == 0 ? Color.appCoral.opacity(0.08) : Color.clear)
+                } footer: {
+                    if hasPointsCard {
+                        Text("* Points value is an estimate. The headline % uses the program's target redemption value; redeemed poorly, some points are worth less than 1¢ each. Cash back is exact.")
+                    }
                 }
             }
             .navigationTitle(category.rawValue)
