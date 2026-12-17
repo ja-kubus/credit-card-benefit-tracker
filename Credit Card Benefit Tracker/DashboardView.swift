@@ -14,6 +14,21 @@ enum DashboardTab: String, CaseIterable {
     case spending = "Spending"
 }
 
+/// Session-scoped filter state shared by the Value → Overview and Benefits
+/// tabs, so the selected benefit period and card subset survive switching
+/// between those tabs (and leaving/returning to the Value tab). Held in memory
+/// only — a fresh app launch resets to the defaults below.
+@Observable final class ValueFilterStore {
+    static let shared = ValueFilterStore()
+    /// nil = "All" (every period shown together).
+    var selectedPeriod: BenefitPeriod? = .monthly
+    var selectedCardIds: Set<PersistentIdentifier> = []
+    /// Set once the card selection has been seeded with "all cards"; prevents a
+    /// later appearance from re-selecting everything after a deliberate change.
+    var didInitCardSelection = false
+    private init() {}
+}
+
 /// Segmented tab switcher embedded as the first scrolling row of each Value
 /// sub-tab, so it scrolls away with the content and lets the large "Value"
 /// title collapse the way Wallet and Best Card do.
@@ -64,21 +79,36 @@ struct PortfolioOverviewView: View {
     @Query(sort: \UserCard.dateAdded) private var userCards: [UserCard]
 
     @Binding var selectedTab: DashboardTab
-    @State private var overviewPeriod: BenefitPeriod = .monthly
+    // nil = "All" periods. Seeded from (and mirrored back to) the shared store
+    // so the Overview and Benefits tabs stay in sync across tab switches.
+    @State private var overviewPeriod: BenefitPeriod? = ValueFilterStore.shared.selectedPeriod
+    @State private var selectedCardIds: Set<PersistentIdentifier> = ValueFilterStore.shared.selectedCardIds
+    @State private var showCardFilter = false
     @State private var overviewDetailCard: UserCard? = nil
     @State private var includeBenefitsUsage = true
     @State private var includePointsUsage = true
     @State private var hideNoFeeCards = false
 
-    /// Cards shown in the Overview; no-fee cards are where there's no fee to recoup.
+    /// Cards shown in the Overview: the selected card subset, optionally hiding
+    /// no-fee cards (where there's no fee to recoup).
     private var displayedCards: [UserCard] {
-        hideNoFeeCards ? userCards.filter { $0.annualFee > 0 } : userCards
+        userCards.filter { card in
+            selectedCardIds.contains(card.persistentModelID) &&
+            (!hideNoFeeCards || card.annualFee > 0)
+        }
+    }
+
+    private var cardFilterLabel: String {
+        let selectedCount = selectedCardIds.isEmpty ? 0 : selectedCardIds.count
+        return "Cards: \(selectedCount) of \(userCards.count)"
     }
 
     /// Fills the toolbar filter icon when any option differs from its default
-    /// (both usage toggles on, no-fee cards shown), mirroring the Benefits tab.
+    /// (monthly period, all cards, both usage toggles on, no-fee cards shown).
     private var isFilterActive: Bool {
-        !includeBenefitsUsage || !includePointsUsage || hideNoFeeCards
+        let cardSubset = selectedCardIds.count < userCards.count
+        return overviewPeriod != .monthly || cardSubset
+            || !includeBenefitsUsage || !includePointsUsage || hideNoFeeCards
     }
 
     var body: some View {
@@ -114,37 +144,10 @@ struct PortfolioOverviewView: View {
                 .cornerRadius(16)
                 .padding(.horizontal)
 
-                // MARK: Benefit-period selector (compact chip; matches Benefits).
-                // The recoup toggles moved to the toolbar "Options" menu to
-                // declutter this screen.
-                HStack {
-                    Text("Benefit period")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                    Spacer()
-                    Menu {
-                        Picker("Benefit period", selection: $overviewPeriod) {
-                            ForEach(BenefitPeriod.allCases, id: \.self) { period in
-                                Text(period.rawValue).tag(period)
-                            }
-                        }
-                    } label: {
-                        HStack(spacing: 4) {
-                            Text(overviewPeriod.rawValue)
-                                .font(.subheadline)
-                                .foregroundStyle(Color.appCoral)
-                            Image(systemName: "chevron.down")
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                }
-                .padding(.horizontal)
-
                 // MARK: Per-card rows
                 VStack(spacing: 12) {
                     if displayedCards.isEmpty {
-                        Text(hideNoFeeCards ? "No annual-fee cards in your wallet." : "No cards yet.")
+                        Text(emptyCardsMessage)
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .frame(maxWidth: .infinity)
@@ -210,7 +213,9 @@ struct PortfolioOverviewView: View {
                                     ProgressView(value: min(claimedPeriod, available), total: max(available, 0.01))
                                         .tint(periodDone ? Color.appLeaf : Color.appCoral)
                                 } else {
-                                    Text("No \(periodAdjective(overviewPeriod).lowercased()) benefits on this card")
+                                    Text(overviewPeriod == nil
+                                         ? "No tracked benefits on this card"
+                                         : "No \(periodAdjective(overviewPeriod).lowercased()) benefits on this card")
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                 }
@@ -274,9 +279,25 @@ struct PortfolioOverviewView: View {
                 periodLabel: periodLabel(overviewPeriod)
             )
         }
+        .sheet(isPresented: $showCardFilter) {
+            CardFilterSheet(selectedCardIds: $selectedCardIds, userCards: userCards, isPresented: $showCardFilter)
+        }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
+                    // Period + Cards mirror the Benefits tab for continuity.
+                    Picker("Period", selection: $overviewPeriod) {
+                        Text("All").tag(BenefitPeriod?.none)
+                        ForEach(BenefitPeriod.allCases, id: \.self) { period in
+                            Text(period.rawValue).tag(BenefitPeriod?.some(period))
+                        }
+                    }
+                    Button {
+                        showCardFilter = true
+                    } label: {
+                        Label(cardFilterLabel, systemImage: "creditcard")
+                    }
+                    Divider()
                     Section("Count toward fee recoup") {
                         Toggle("Benefits usage", isOn: $includeBenefitsUsage)
                         Toggle("Points from spend", isOn: $includePointsUsage)
@@ -290,9 +311,33 @@ struct PortfolioOverviewView: View {
                 }
             }
         }
+        .onAppear { restoreSharedFilters() }
+        .onChange(of: overviewPeriod) { _, new in ValueFilterStore.shared.selectedPeriod = new }
+        .onChange(of: selectedCardIds) { _, new in ValueFilterStore.shared.selectedCardIds = new }
     }
 
     // MARK: - Helpers
+
+    /// Load the session-shared Value filters (period + card subset), seeding the
+    /// card selection with every card the first time any Value tab appears.
+    private func restoreSharedFilters() {
+        overviewPeriod = ValueFilterStore.shared.selectedPeriod
+        if ValueFilterStore.shared.didInitCardSelection {
+            selectedCardIds = ValueFilterStore.shared.selectedCardIds
+        } else {
+            selectedCardIds = Set(userCards.map { $0.persistentModelID })
+            ValueFilterStore.shared.selectedCardIds = selectedCardIds
+            ValueFilterStore.shared.didInitCardSelection = true
+        }
+    }
+
+    /// Message shown when no cards match the current filter.
+    private var emptyCardsMessage: String {
+        if userCards.isEmpty { return "No cards yet." }
+        if selectedCardIds.isEmpty { return "No cards selected. Adjust the filter to show cards." }
+        if hideNoFeeCards { return "No annual-fee cards match the filter." }
+        return "No cards match the filter."
+    }
 
     /// Plain rectangular card image (no name/issuer overlay) for the row header.
     /// Falls back to the card's accent gradient when no artwork is bundled.
@@ -354,24 +399,26 @@ struct PortfolioOverviewView: View {
         }
     }
 
-    /// Catalog benefits for a card in a specific period, paired with their completion (if any).
-    private func periodBenefits(for card: UserCard, period: BenefitPeriod) -> [(benefit: CatalogBenefit, completion: BenefitCompletion?)] {
+    /// Catalog benefits for a card in a specific period (nil = every period),
+    /// paired with their completion (if any).
+    private func periodBenefits(for card: UserCard, period: BenefitPeriod?) -> [(benefit: CatalogBenefit, completion: BenefitCompletion?)] {
         guard let catalogCard = CreditCardCatalog.all.first(where: { $0.id == card.catalogCardID }) else { return [] }
         return catalogCard.benefits
-            .filter { $0.period == period && $0.dollarAmount > 0 }
+            .filter { (period == nil || $0.period == period) && $0.dollarAmount > 0 }
             .map { benefit in
-                let comp = card.completions.first { $0.benefitName == benefit.name && $0.benefitPeriod == period }
+                let comp = card.completions.first { $0.benefitName == benefit.name && $0.benefitPeriod == benefit.period }
                 return (benefit, comp)
             }
     }
 
-    /// Total dollar value available in one period for a card.
-    private func periodAvailable(for card: UserCard, period: BenefitPeriod) -> Double {
+    /// Total dollar value available in one period (nil = every period) for a card.
+    private func periodAvailable(for card: UserCard, period: BenefitPeriod?) -> Double {
         periodBenefits(for: card, period: period).reduce(0.0) { $0 + $1.benefit.dollarAmount }
     }
 
-    /// Dollar value already used (completed or partial) in one period for a card.
-    private func periodClaimed(for card: UserCard, period: BenefitPeriod) -> Double {
+    /// Dollar value already used (completed or partial) in one period (nil = every
+    /// period) for a card.
+    private func periodClaimed(for card: UserCard, period: BenefitPeriod?) -> Double {
         periodBenefits(for: card, period: period).reduce(0.0) { total, pair in
             guard let comp = pair.completion else { return total }
             if comp.isCompleted { return total + pair.benefit.dollarAmount }
@@ -380,23 +427,25 @@ struct PortfolioOverviewView: View {
         }
     }
 
-    /// How to phrase a period's cadence in the UI.
-    private func periodLabel(_ period: BenefitPeriod) -> String {
+    /// How to phrase a period's cadence in the UI (nil = all periods together).
+    private func periodLabel(_ period: BenefitPeriod?) -> String {
         switch period {
         case .monthly:      return "this month"
         case .quarterly:    return "this quarter"
         case .semiAnnually: return "this half-year"
         case .annually:     return "this year"
+        case nil:           return "this cycle"
         }
     }
 
-    /// Adjective form for a "<X> benefits" heading.
-    private func periodAdjective(_ period: BenefitPeriod) -> String {
+    /// Adjective form for a "<X> benefits" heading (nil = all periods together).
+    private func periodAdjective(_ period: BenefitPeriod?) -> String {
         switch period {
         case .monthly:      return "Monthly"
         case .quarterly:    return "Quarterly"
         case .semiAnnually: return "Semi-annual"
         case .annually:     return "Annual"
+        case nil:           return "All"
         }
     }
 
@@ -1035,7 +1084,8 @@ struct SpendingCategoryDetailSheet: View {
 /// double-count — the amount moves out of prior history into benefits used).
 struct OverviewCardDetailSheet: View {
     let card: UserCard
-    let period: BenefitPeriod
+    /// nil = all periods together.
+    let period: BenefitPeriod?
     let periodLabel: String
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
@@ -1049,9 +1099,9 @@ struct OverviewCardDetailSheet: View {
         _ = refreshToken
         guard let catalogCard = CreditCardCatalog.all.first(where: { $0.id == card.catalogCardID }) else { return [] }
         return catalogCard.benefits
-            .filter { $0.period == period && $0.dollarAmount > 0 }
+            .filter { (period == nil || $0.period == period) && $0.dollarAmount > 0 }
             .map { benefit in
-                let comp = card.completions.first { $0.benefitName == benefit.name && $0.benefitPeriod == period }
+                let comp = card.completions.first { $0.benefitName == benefit.name && $0.benefitPeriod == benefit.period }
                 return (benefit, comp)
             }
     }
@@ -1082,7 +1132,7 @@ struct OverviewCardDetailSheet: View {
 
     /// Ensure a completion record exists for a catalog benefit, creating one if needed.
     private func completion(for benefit: CatalogBenefit) -> BenefitCompletion {
-        if let existing = card.completions.first(where: { $0.benefitName == benefit.name && $0.benefitPeriod == period }) {
+        if let existing = card.completions.first(where: { $0.benefitName == benefit.name && $0.benefitPeriod == benefit.period }) {
             return existing
         }
         let created = BenefitCompletion(cardID: card.catalogCardID, benefit: benefit)
@@ -1125,7 +1175,7 @@ struct OverviewCardDetailSheet: View {
             List {
                 Section {
                     HStack {
-                        Text("\(period.rawValue) value")
+                        Text("\(period?.rawValue ?? "Total") value")
                             .font(.subheadline.weight(.semibold))
                         Spacer()
                         Text("$\(Int(used)) / $\(Int(available))")
@@ -1139,7 +1189,9 @@ struct OverviewCardDetailSheet: View {
 
                 Section {
                     if items.isEmpty {
-                        Text("No \(period.rawValue.lowercased()) benefits on this card.")
+                        Text(period == nil
+                             ? "No tracked benefits on this card."
+                             : "No \(period!.rawValue.lowercased()) benefits on this card.")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     } else {

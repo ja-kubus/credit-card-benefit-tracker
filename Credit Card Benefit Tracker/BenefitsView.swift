@@ -13,12 +13,13 @@ struct BenefitsView: View {
     @Query private var userCards: [UserCard]
     @Query private var completions: [BenefitCompletion]
 
-    // nil = "All" (every period shown together).
-    @State private var selectedPeriod: BenefitPeriod? = .monthly
+    // nil = "All" (every period shown together). Seeded from the shared store so
+    // the Overview and Benefits tabs stay in sync across tab switches this session.
+    @State private var selectedPeriod: BenefitPeriod? = ValueFilterStore.shared.selectedPeriod
     // Collapsed by default to reduce on-screen clutter; the user expands a
     // category to see its benefits. Search auto-expands matching categories.
     @State private var expandedCategories: Set<BenefitCategory> = []
-    @State private var selectedCardIds: Set<PersistentIdentifier> = []
+    @State private var selectedCardIds: Set<PersistentIdentifier> = ValueFilterStore.shared.selectedCardIds
     @State private var showCardFilter = false
     // Search and filter both live in the nav bar; tapping search reveals an
     // inline field below the bar.
@@ -105,11 +106,19 @@ struct BenefitsView: View {
                 ensureCompletionsExist()
                 resetExpiredCompletions()
                 rebuildStatementMatchCache()
-                // Initialize with all cards selected
-                if selectedCardIds.isEmpty {
+                // Restore the session-shared Value filters, seeding the card
+                // selection with every card the first time any Value tab appears.
+                selectedPeriod = ValueFilterStore.shared.selectedPeriod
+                if ValueFilterStore.shared.didInitCardSelection {
+                    selectedCardIds = ValueFilterStore.shared.selectedCardIds
+                } else {
                     selectedCardIds = Set(userCards.map { $0.persistentModelID })
+                    ValueFilterStore.shared.selectedCardIds = selectedCardIds
+                    ValueFilterStore.shared.didInitCardSelection = true
                 }
             }
+            .onChange(of: selectedPeriod) { _, new in ValueFilterStore.shared.selectedPeriod = new }
+            .onChange(of: selectedCardIds) { _, new in ValueFilterStore.shared.selectedCardIds = new }
             // Observe a fingerprint including statement counts — @Query arrays compare
             // by identity, so appending a Statement alone wouldn't trigger onChange.
             .onChange(of: userCards.map { "\($0.persistentModelID)|\($0.statements.count)" }) { _, _ in
