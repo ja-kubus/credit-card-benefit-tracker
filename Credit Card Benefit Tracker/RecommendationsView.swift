@@ -537,7 +537,7 @@ struct RecommendationsView: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 HStack(alignment: .firstTextBaseline) {
-                    Text(multiplierString(top.multiplier))
+                    Text(multiplierString(top.multiplier, isCashBack: CardRecommendationEngine.isCashBack(top.programName)))
                         .font(.title3.bold())
                         .foregroundStyle(.primary)
                     Spacer()
@@ -569,11 +569,15 @@ struct RecommendationsView: View {
         .buttonStyle(.plain)
     }
 
-    private func multiplierString(_ multiplier: Double) -> String {
+    // Cash back earns a flat percentage, so show "6%" rather than a "6x"
+    // points multiplier. (For cash back the multiplier equals the percent,
+    // since its points are worth exactly 1¢.)
+    private func multiplierString(_ multiplier: Double, isCashBack: Bool) -> String {
+        let unit = isCashBack ? "%" : "x"
         if multiplier == multiplier.rounded() {
-            return String(format: "%.0fx", multiplier)
+            return String(format: "%.0f\(unit)", multiplier)
         } else {
-            return String(format: "%.1fx", multiplier)
+            return String(format: "%.1f\(unit)", multiplier)
         }
     }
 }
@@ -589,7 +593,7 @@ private struct CategorySelection: Identifiable {
 struct CategoryRankingSheet: View {
     let category: SpendingCategory
     let results: [CardRecommendationEngine.CardResult]
-    let multiplierText: (Double) -> String
+    let multiplierText: (Double, Bool) -> String
     @Environment(\.dismiss) private var dismiss
 
     private var hasPointsCard: Bool {
@@ -621,7 +625,7 @@ struct CategoryRankingSheet: View {
                                 }
                                 Spacer()
                                 VStack(alignment: .trailing, spacing: 2) {
-                                    Text(multiplierText(r.multiplier))
+                                    Text(multiplierText(r.multiplier, !isPoints))
                                         .font(.headline)
                                     Text(String(format: "%.1f%% return", r.effectiveReturnPct * 100) + (isPoints ? "*" : ""))
                                         .font(.caption.weight(.semibold))
