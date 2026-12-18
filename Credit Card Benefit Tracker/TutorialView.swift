@@ -111,13 +111,13 @@ struct TutorialView: View {
             CardsView()
         case 8:
             // Value tab - Overview (annual fee vs value recoup)
-            DashboardView()
+            DashboardView(initialTab: .overview)
         case 9:
             // Value tab - Benefits segment
-            DashboardView()
+            DashboardView(initialTab: .benefits)
         case 10:
             // Value tab - Spending segment
-            DashboardView()
+            DashboardView(initialTab: .spending)
         case 11:
             // Best Card Recommendations
             RecommendationsView()
@@ -318,7 +318,7 @@ struct TutorialOverlay: View {
             Text(stepDescription(step))
                 .font(.caption)
                 .foregroundStyle(.white.opacity(0.9))
-                .lineLimit(5)
+                .lineLimit(8)
 
             HStack {
                 Button(action: onSkip) {
@@ -366,9 +366,9 @@ struct TutorialOverlay: View {
         case 0: return "Welcome to Credit Card Benefit Tracker!"
         case 1: return "Adding Your First Card"
         case 2: return "Add Your Cards"
-        case 3: return "Switch to Grid View"
+        case 3: return "Grid View & Filters"
         case 4: return "Managing Your Cards"
-        case 5: return "Card Details"
+        case 5: return "Card Details & Earn Rates"
         case 6: return "Card Benefits"
         case 7: return "Upload Statements"
         case 8: return "Value: Recoup Your Fees"
@@ -384,21 +384,21 @@ struct TutorialOverlay: View {
     
     private func stepDescription(_ step: Int) -> String {
         switch step {
-        case 0: return "The Wallet tab holds all your cards. This app tracks their benefits and helps you maximize rewards. Tip: you can drag this tutorial box around if it ever covers something you want to see. Let's add your first card!"
-        case 1: return "Tap the plus (+) icon in the top right to add a new card."
-        case 2: return "Add as many cards as you like from the list — you need at least one to continue. You can always add more later."
-        case 3: return "Switch between accordion and grid layouts. Tap the toggle in the top left to see grid mode. There's also a filter to hide no-fee cards."
-        case 4: return "In grid view, tap a card and use the delete button to remove it. You'll get a confirmation prompt first."
-        case 5: return "Tap a card to open its details. The Earning Rates tab shows every category and how many points it earns."
-        case 6: return "Each card's benefits are grouped by period — Monthly, Quarterly, Semi-Annual, and Annual — so nothing slips by unused."
-        case 7: return "Tap the upload button to import PDF or CSV statements — you can also share a statement PDF straight into the app. Transactions are auto-categorized and statement credits become tracked benefits."
-        case 8: return "The Value tab opens on Overview: how much value each card has recouped against its annual fee. Pick a benefit period, choose what counts (benefits used or points from spend), and tap a card to see the breakdown."
-        case 9: return "The Benefits segment lets you search every benefit across all cards, see what's expiring soon and the value remaining, and mark benefits as used."
-        case 10: return "The Spending segment breaks down your statement spend by category over a date range. Filter by card and tap a category to see its transactions."
-        case 11: return "The Best Card tab shows which card earns the most for each spending category. Point valuations are factored in, and you can exclude restricted portal/loyalty rates."
-        case 12: return "The Subscriptions tab auto-detects recurring charges from your statements. Swipe to ignore ones you don't want tracked, and revisit them in the ignored list."
-        case 13: return "Settings is your notifications center — a red badge flags unread alerts like completed periods or recouped fees. Set per-card notification toggles, and restart this tutorial anytime. There's also a home-screen widget."
-        case 14: return "Prefer not to upload statements? In Settings → Linked Accounts, securely connect a card to import transactions automatically — your bank login happens only inside Stripe, never in the app. Linking is part of Concierge Premium ($2.99, up to 5 cards) or Max ($5.99, up to 10 cards), and your first 7 days are free. Tap Subscription to see plans. Manual upload stays free forever."
+        case 0: return "The Wallet tab holds all your cards — this app tracks their benefits, points, and statement credits so you get the most from every card. Tip: drag this box aside anytime it covers something. Let's add your first card!"
+        case 1: return "Tap the plus (+) in the top-right to add a card. (The gear next to it opens Settings — more on that later.)"
+        case 2: return "Search the catalog and add as many cards as you like — you need at least one to continue. You can add or remove cards anytime."
+        case 3: return "Tap the toggle in the top-left to switch between the stacked and grid layouts. The filter menu (top-right) can also hide your no-fee cards."
+        case 4: return "In grid view, tap a card, then use the delete button to remove it — you'll get a confirmation first."
+        case 5: return "Tap any card to open its details. The Earning Rates tab lists every spending category and its multiplier, plus the card's point value (CPP) and how its claimed value stacks up against the annual fee."
+        case 6: return "Switch to the Benefits tab to see each card's benefits grouped by period — Monthly, Quarterly, Semi-Annual, and Annual — so nothing slips by unused."
+        case 7: return "Tap the upload button to import PDF or CSV statements — or share a statement PDF straight into the app. Transactions are auto-categorized, and statement credits become tracked benefits."
+        case 8: return "The Value tab's Overview shows how much each card has recouped against its annual fee. Use the filter to pick a period, choose which cards to include, and set what counts (benefits used and/or points from spend). Tap a card for its breakdown — your filters carry across the Value tabs."
+        case 9: return "Benefits lets you search every benefit across your cards, see what's expiring soon and the value left, and mark benefits as used. It shares the same card and period filters as Overview."
+        case 10: return "Spending breaks down your statement spend by category over any date range. Filter by card and tap a category to see its transactions."
+        case 11: return "Best Card ranks your cards for each spending category. Cash-back cards show an exact % back; points cards show a multiplier with an estimated range — tap a category for the low-to-high value, since points can be worth more or less. Filter by cash-back vs points, or exclude restricted portal rates."
+        case 12: return "The Subscriptions tab auto-detects recurring charges from your statements. Swipe to ignore ones you don't want tracked — you can revisit them in the ignored list."
+        case 13: return "Open Settings from the gear in the top-right of Wallet — a red dot flags unread alerts like completed periods, recouped fees, or missed benefits. Set per-card notifications, review missed benefits, add a home-screen widget, and restart this tutorial anytime."
+        case 14: return "Prefer not to upload statements? In Settings → Linked Accounts, securely connect a card to import transactions automatically — your bank login happens only inside Stripe, never in the app. Linking needs Concierge Premium ($2.99/mo, 5 cards) or Max ($5.99/mo, 15 cards); your first 7 days are free. Manual upload stays free forever."
         default: return "Tutorial step"
         }
     }

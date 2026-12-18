@@ -51,7 +51,14 @@ struct DashboardTabPicker: View {
 }
 
 struct DashboardView: View {
-    @State private var selectedTab: DashboardTab = .benefits
+    @State private var selectedTab: DashboardTab
+
+    /// Defaults to Benefits (the tab's normal landing segment); the tutorial
+    /// passes an explicit segment so each Value step opens on the screen it
+    /// describes.
+    init(initialTab: DashboardTab = .benefits) {
+        _selectedTab = State(initialValue: initialTab)
+    }
 
     var body: some View {
         NavigationStack {
