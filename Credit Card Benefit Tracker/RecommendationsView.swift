@@ -537,15 +537,19 @@ struct RecommendationsView: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 HStack(alignment: .firstTextBaseline) {
-                    Text(multiplierString(top.multiplier, isCashBack: CardRecommendationEngine.isCashBack(top.programName)))
+                    let topIsCashBack = CardRecommendationEngine.isCashBack(top.programName)
+                    Text(multiplierString(top.multiplier, isCashBack: topIsCashBack))
                         .font(.title3.bold())
                         .foregroundStyle(.primary)
                     Spacer()
-                    // Asterisk flags a points (estimated) return vs. exact cash back.
-                    Text(String(format: "%.1f%%", top.effectiveReturnPct * 100)
-                         + (CardRecommendationEngine.isCashBack(top.programName) ? "" : "*"))
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.green)
+                    // For cash back the headline % already is the return, so the
+                    // green line only adds value for points cards (and flags the
+                    // estimate with an asterisk).
+                    if !topIsCashBack {
+                        Text(String(format: "%.1f%%*", top.effectiveReturnPct * 100))
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.green)
+                    }
                 }
 
                 HStack(spacing: 4) {
@@ -627,9 +631,13 @@ struct CategoryRankingSheet: View {
                                 VStack(alignment: .trailing, spacing: 2) {
                                     Text(multiplierText(r.multiplier, !isPoints))
                                         .font(.headline)
-                                    Text(String(format: "%.1f%% return", r.effectiveReturnPct * 100) + (isPoints ? "*" : ""))
-                                        .font(.caption.weight(.semibold))
-                                        .foregroundStyle(.green)
+                                    // Cash back's headline % is already the return,
+                                    // so only points cards need the return line.
+                                    if isPoints {
+                                        Text(String(format: "%.1f%% return*", r.effectiveReturnPct * 100))
+                                            .font(.caption.weight(.semibold))
+                                            .foregroundStyle(.green)
+                                    }
                                 }
                             }
                             Text(r.programName)
