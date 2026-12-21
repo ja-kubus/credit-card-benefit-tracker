@@ -448,6 +448,71 @@ struct EarningsTabContent: View {
         .clipShape(RoundedRectangle(cornerRadius: 14))
     }
 
+    /// Combined spend in this quarter's active rotating categories for this card.
+    private func rotatingSpend() -> Double {
+        let (start, end) = RotatingCategoryCatalog.quarterRange()
+        let active = RotatingCategoryCatalog.activeCategories(for: card.catalogCardID)
+        guard !active.isEmpty else { return 0 }
+        var total = 0.0
+        for statement in card.statements {
+            for row in statement.rows where row.transactionDate >= start && row.transactionDate < end {
+                if let cat = SpendingCategory.fromStatementCategory(row.category), active.contains(cat) {
+                    total += row.amount
+                }
+            }
+        }
+        return total
+    }
+
+    /// This quarter's rotating categories plus a gauge toward the $75 (5% of
+    /// $1,500) quarterly cash-back cap.
+    @ViewBuilder
+    private func rotatingProgressCard(info: RotatingCategoryCatalog.QuarterInfo) -> some View {
+        let spend = rotatingSpend()
+        let progress = RotatingCategoryCatalog.progress(forSpend: spend)
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 6) {
+                Image(systemName: "arrow.triangle.2.circlepath")
+                    .foregroundStyle(Color.appCoral)
+                Text("Rotating 5% · \(RotatingCategoryCatalog.quarterLabel())")
+                    .font(.subheadline.weight(.semibold))
+                Spacer()
+            }
+
+            Text(info.displayNames.joined(separator: " · "))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            ProgressView(value: progress.fraction)
+                .tint(Color.appCoral)
+
+            HStack(alignment: .firstTextBaseline) {
+                Text("\(progress.earned, format: .currency(code: "USD")) earned")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(Color.appCoral)
+                Spacer()
+                Text("of \(progress.maxCashback, format: .currency(code: "USD")) · $\(Int(progress.spend.rounded())) / $\(Int(progress.cap)) spent")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+
+            if progress.isMaxed {
+                Label("Cap reached — these categories now earn the base rate.", systemImage: "checkmark.circle.fill")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            } else {
+                Text("Tracked from your uploaded statements. Activate the quarter in your issuer's app to earn it.")
+                    .font(.caption2)
+                    .foregroundStyle(.tertiary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(14)
+        .background(Color(.secondarySystemGroupedBackground))
+        .clipShape(RoundedRectangle(cornerRadius: 14))
+    }
+
     private var earningSection: some View {
         let highlights = catalog.map { CreditCardCatalog.earningHighlights(for: $0) } ?? []
         let program = CardRecommendationEngine.program(for: card)
@@ -457,6 +522,11 @@ struct EarningsTabContent: View {
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.primary)
                 .padding(.horizontal, 4)
+
+            // Rotating 5% cards: show this quarter's categories + progress to cap.
+            if let info = RotatingCategoryCatalog.info(for: card.catalogCardID) {
+                rotatingProgressCard(info: info)
+            }
 
             if let program {
                 cppInfoBlock(program: program)
