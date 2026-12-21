@@ -351,6 +351,9 @@ struct CardRecommendationEngine {
         let programName: String
         let cpp: Double
         let portalNote: String?
+        /// Set when this card's rate is lifted by an active rotating quarterly
+        /// bonus (e.g. Freedom Flex / Discover it this quarter).
+        var rotatingNote: String? = nil
     }
 
     static func bestCards(
@@ -367,7 +370,7 @@ struct CardRecommendationEngine {
             let cardRates = rates[cardID] ?? [:]
             var portalNote = portalNotes[cardID]?[category]
 
-            let multiplier: Double
+            var multiplier: Double
             if excludePortal, portalNote != nil {
                 // This card's elevated rate for this category is portal-gated.
                 // Use the direct-booking (non-portal) rate instead, falling back to .other.
@@ -379,6 +382,16 @@ struct CardRecommendationEngine {
                 multiplier = cardRates[category] ?? cardRates[SpendingCategory.other] ?? 1.0
             }
 
+            // Rotating quarterly bonus (Freedom Flex, Discover it): the card earns
+            // the elevated rate on this quarter's active categories. Issuers pay
+            // the HIGHER of the two rates, not the sum, so take the max.
+            var rotatingNote: String? = nil
+            if RotatingCategoryCatalog.isBoosted(cardID: cardID, category: category),
+               RotatingCategoryCatalog.boostedRate > multiplier {
+                multiplier = RotatingCategoryCatalog.boostedRate
+                rotatingNote = RotatingCategoryCatalog.boostNote()
+            }
+
             let effectiveReturnPct = multiplier * program.cpp / 100.0
 
             results.append(CardResult(
@@ -387,7 +400,8 @@ struct CardRecommendationEngine {
                 effectiveReturnPct: effectiveReturnPct,
                 programName: program.name,
                 cpp: program.cpp,
-                portalNote: portalNote
+                portalNote: portalNote,
+                rotatingNote: rotatingNote
             ))
         }
 
@@ -553,7 +567,14 @@ struct RecommendationsView: View {
                 }
 
                 HStack(spacing: 4) {
-                    if top.portalNote != nil {
+                    if top.rotatingNote != nil {
+                        HStack(spacing: 2) {
+                            Image(systemName: "arrow.triangle.2.circlepath")
+                            Text("5% this qtr")
+                        }
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(Color.appCoral)
+                    } else if top.portalNote != nil {
                         Image(systemName: "info.circle")
                             .font(.caption2)
                             .foregroundStyle(.orange)
@@ -643,6 +664,13 @@ struct CategoryRankingSheet: View {
                             Text(r.programName)
                                 .font(.caption2)
                                 .foregroundStyle(.tertiary)
+                            // Active rotating quarterly bonus (Freedom Flex, Discover it).
+                            if let rotating = r.rotatingNote {
+                                Label(rotating, systemImage: "arrow.triangle.2.circlepath")
+                                    .font(.caption2.weight(.semibold))
+                                    .foregroundStyle(Color.appCoral)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
                             // For points cards, spell out the value range so the
                             // headline % reads as a target, not a guarantee.
                             if isPoints {
