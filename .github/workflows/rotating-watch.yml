@@ -1,0 +1,50 @@
+name: Rotating category watch
+
+# Reminds you to add the new quarter's rotating 5% categories (Chase Freedom
+# Flex, Discover it) to RotatingCategories.swift. Opens a GitHub issue (→ email)
+# when the live quarter isn't covered yet. Does not edit the schedule itself.
+#
+# Runs ~2 weeks before each quarter (when issuers announce) and on the 1st of
+# each quarter month, so there's time to update before the bonus goes live.
+
+on:
+  schedule:
+    - cron: "0 15 15 3,6,9,12 *" # Mar/Jun/Sep/Dec 15 — announcements land
+    - cron: "0 15 1 1,4,7,10 *"  # 1st of each quarter — safety net
+  workflow_dispatch: {}
+
+permissions:
+  issues: write
+
+concurrency:
+  group: rotating-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check current quarter is covered
+        run: python3 monitor/rotating_watch.py
+
+      - name: Open reminder issue if the live quarter is missing
+        if: ${{ hashFiles('monitor/_pending_issue.md') != '' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh label create "rotating-watch" --color 1E90FF \
+            --description "Quarterly rotating 5% category reminder" 2>/dev/null || true
+          # Avoid piling up duplicates — skip if a reminder is already open.
+          if [ "$(gh issue list --label rotating-watch --state open --json number --jq 'length')" != "0" ]; then
+            echo "A rotating-watch issue is already open; skipping."
+            exit 0
+          fi
+          gh issue create \
+            --title "🔁 Rotating categories: add this quarter's data ($(date -u +%Y-%m-%d))" \
+            --body-file monitor/_pending_issue.md \
+            --label "rotating-watch"
