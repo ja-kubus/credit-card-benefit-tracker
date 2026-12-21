@@ -382,13 +382,14 @@ struct CardRecommendationEngine {
                 multiplier = cardRates[category] ?? cardRates[SpendingCategory.other] ?? 1.0
             }
 
-            // Rotating quarterly bonus (Freedom Flex, Discover it): the card earns
-            // the elevated rate on this quarter's active categories. Issuers pay
-            // the HIGHER of the two rates, not the sum, so take the max.
+            // Rotating quarterly bonus (Freedom Flex, Discover it): Chase/Discover
+            // ADD the rotating bonus on top of the standing category rate (both
+            // share the same 1% base), rather than paying the higher of the two.
+            // The bonus is (5% − 1% base) = +4 points over the card's base rate:
+            // dining 3% → 7%, Chase Travel 5% → 9%, a plain 1% category → 5%.
             var rotatingNote: String? = nil
-            if RotatingCategoryCatalog.isBoosted(cardID: cardID, category: category),
-               RotatingCategoryCatalog.boostedRate > multiplier {
-                multiplier = RotatingCategoryCatalog.boostedRate
+            if RotatingCategoryCatalog.isBoosted(cardID: cardID, category: category) {
+                multiplier += RotatingCategoryCatalog.bonusOverBase
                 rotatingNote = RotatingCategoryCatalog.boostNote()
             }
 
@@ -570,7 +571,7 @@ struct RecommendationsView: View {
                     if top.rotatingNote != nil {
                         HStack(spacing: 2) {
                             Image(systemName: "arrow.triangle.2.circlepath")
-                            Text("5% this qtr")
+                            Text("rotating 5%")
                         }
                         .font(.caption2.weight(.bold))
                         .foregroundStyle(Color.appCoral)

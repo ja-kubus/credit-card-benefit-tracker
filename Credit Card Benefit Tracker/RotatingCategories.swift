@@ -24,10 +24,18 @@
 import Foundation
 
 enum RotatingCategoryCatalog {
-    /// The elevated rate (in percent / cash-back points) during an active quarter.
+    /// The rotating category's headline rate (what the issuer advertises).
     static let boostedRate: Double = 5.0
+    /// The bonus the rotating category adds ON TOP of the card's standing rate.
+    /// Both cards pay a 1% base everywhere, and the 5% rotating categories are
+    /// 1% base + 4% bonus — so the bonus stacks as +4 points over whatever the
+    /// card already earns (dining 3% → 7%, a plain 1% category → 5%).
+    static let bonusOverBase: Double = boostedRate - 1.0   // +4
     /// The spend the elevated rate applies to each quarter, before dropping to base.
     static let quarterlyCap: Double = 1500
+    /// The most cash back the rotating bonus can return in a quarter
+    /// (5% of the $1,500 cap).
+    static let maxQuarterlyCashback: Double = quarterlyCap * boostedRate / 100.0  // $75
 
     struct QuarterKey: Hashable {
         let year: Int
@@ -87,6 +95,6 @@ enum RotatingCategoryCatalog {
 
     /// Short note shown on a boosted Best Card result.
     static func boostNote(on date: Date = Date()) -> String {
-        "5% rotating category · \(quarterLabel(on: date)) · first $\(Int(quarterlyCap))/qtr"
+        "Rotating 5% category (\(quarterLabel(on: date))) · stacks on base · first $\(Int(quarterlyCap))/qtr"
     }
 }
