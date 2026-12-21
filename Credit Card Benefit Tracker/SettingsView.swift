@@ -93,7 +93,11 @@ struct SettingsView: View {
                         .foregroundStyle(Color.appCoral)
                 }
             }
-            .sheet(isPresented: $showTutorial) {
+            // Full-screen (not a sheet) so the spotlight's global button frames
+            // line up with the overlay Canvas — matching first-launch, where the
+            // tutorial is a full-screen ZStack overlay. A sheet's top inset
+            // shifts the coordinate spaces apart and misaligns the highlights.
+            .fullScreenCover(isPresented: $showTutorial) {
                 TutorialView()
             }
             .sheet(isPresented: $showPaywall) {
