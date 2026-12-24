@@ -48,13 +48,15 @@ private struct SpotlightCutout: View {
     let frame: CGRect
     let kind: SpotlightShapeKind
     let padding: CGFloat
+    let screenSize: CGSize
     var dim: Double = 0.78
 
     @State private var reveal: CGFloat = 0.12
 
     /// The cut-out rect: a true circle (square bounds, sized to the longer edge
     /// so it clears a pill-shaped control) for `.circle`, or the padded element
-    /// bounds for `.roundedRect`.
+    /// bounds for `.roundedRect`. Section rects are clamped to stay inside the
+    /// screen (with a margin) so the ring's side lines are always visible.
     private var rect: CGRect {
         switch kind {
         case .circle:
@@ -62,7 +64,12 @@ private struct SpotlightCutout: View {
             return CGRect(x: frame.midX - side / 2, y: frame.midY - side / 2,
                           width: side, height: side)
         case .roundedRect:
-            return frame.insetBy(dx: -padding, dy: -padding)
+            let margin: CGFloat = 12
+            let padded = frame.insetBy(dx: -padding, dy: -padding)
+            let left = max(padded.minX, margin)
+            let right = min(padded.maxX, screenSize.width - margin)
+            return CGRect(x: left, y: padded.minY,
+                          width: max(0, right - left), height: padded.height)
         }
     }
 
@@ -134,7 +141,8 @@ struct TutorialView: View {
                     dummyCards: dummyCards,
                     selectedCard: selectedCard,
                     selectedAddedCard: selectedAddedCard,
-                    canContinue: canContinueStep()
+                    canContinue: canContinueStep(),
+                    cardHasTransferPartners: selectedAddedCard.map { TransferPartnerCatalog.program(for: $0) != nil } ?? false
                 )
                 .zIndex(1)
             }
@@ -279,6 +287,7 @@ struct TutorialOverlay: View {
     let selectedCard: UserCard?
     let selectedAddedCard: UserCard?
     let canContinue: Bool
+    let cardHasTransferPartners: Bool
 
     // Drag state so the user can move the instruction card out of the way
     @State private var cardOffset: CGSize = .zero
@@ -315,15 +324,24 @@ struct TutorialOverlay: View {
     private func activeSpotlight(screenWidth: CGFloat, screenHeight: CGFloat, safeAreaTop: CGFloat)
         -> (rect: CGRect, shape: SpotlightShapeKind, padding: CGFloat)? {
         guard let target = spotlightTarget(for: step) else { return nil }
+
+        // Transfer Partners (7): this conditional toolbar item doesn't report a
+        // reliable frame, so use a fixed top-leading estimate — and only when
+        // the card actually has transfer partners, so we never point at nothing.
+        if step == 7 {
+            guard cardHasTransferPartners,
+                  let fallback = toolbarFallbackFrame(screenWidth: screenWidth, safeAreaTop: safeAreaTop)
+            else { return nil }
+            return (fallback, target.shape, target.padding)
+        }
+
         if let measured = TutorialSpotlightRegistry.shared.frames[target.key],
            !measured.isEmpty,
            isOnScreen(measured, screenWidth: screenWidth, screenHeight: screenHeight) {
             return (measured, target.shape, target.padding)
         }
         // Fallback estimate only for the always-present top toolbar buttons
-        // (1/3/9). Steps whose target may be absent — e.g. the Transfer Partners
-        // button on a card with no transfer partners — show no spotlight rather
-        // than point the circle at nothing (or off screen).
+        // (1/3/9). Section steps show no spotlight until measured.
         if let fallback = toolbarFallbackFrame(screenWidth: screenWidth, safeAreaTop: safeAreaTop) {
             return (fallback, target.shape, target.padding)
         }
@@ -348,6 +366,7 @@ struct TutorialOverlay: View {
         switch step {
         case 1: return frame(centerX: screenWidth - 30)
         case 3: return frame(centerX: 76)
+        case 7: return frame(centerX: 36)   // Transfer Partners (top-leading)
         case 9: return frame(centerX: screenWidth - 78)
         default: return nil
         }
@@ -364,7 +383,8 @@ struct TutorialOverlay: View {
 
             ZStack {
                 if let spot {
-                    SpotlightCutout(frame: spot.rect, kind: spot.shape, padding: spot.padding)
+                    SpotlightCutout(frame: spot.rect, kind: spot.shape, padding: spot.padding,
+                                    screenSize: CGSize(width: screenWidth, height: screenHeight))
                         .id(step) // re-run the grow animation on every new step
                 }
 

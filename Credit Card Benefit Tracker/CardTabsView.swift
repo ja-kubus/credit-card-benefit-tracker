@@ -98,7 +98,6 @@ struct CardTabsView: View {
                             showTransferPartners = true
                         } label: {
                             Label("Transfer Partners", systemImage: "arrow.left.arrow.right.circle")
-                                .reportSpotlightFrame("transferPartners")
                         }
                         .tint(Color.appCoral)
                     }
