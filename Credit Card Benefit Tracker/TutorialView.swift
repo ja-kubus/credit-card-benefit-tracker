@@ -168,9 +168,18 @@ struct TutorialView: View {
         case 5, 6, 7, 8:
             // Card detail: Earning Rates (5), Point value/CPP (6),
             // Transfer Partners (7), and Benefits by period (8) all live on the
-            // same card-detail screen.
+            // same card-detail screen. Scroll it to the section each step
+            // describes so the highlight is on screen.
             if let card = selectedAddedCard {
-                CardTabsView(card: card, onDelete: nil)
+                let target: String? = {
+                    switch step {
+                    case 5: return "earnRates"
+                    case 6: return "cpp"
+                    case 8: return "benefits"
+                    default: return nil
+                    }
+                }()
+                CardTabsView(card: card, onDelete: nil, tutorialScrollTarget: target)
             } else {
                 CardsView()
             }
@@ -291,6 +300,7 @@ struct TutorialOverlay: View {
         case 5: return SpotlightTarget(key: "tut.earnRates", shape: .roundedRect, padding: 6)
         case 6: return SpotlightTarget(key: "tut.cpp", shape: .roundedRect, padding: 6)
         case 7: return SpotlightTarget(key: "transferPartners", shape: .circle, padding: 16)
+        case 8: return SpotlightTarget(key: "tut.benefits", shape: .roundedRect, padding: 6)
         case 9: return SpotlightTarget(key: "upload", shape: .circle, padding: 16)
         default: return nil
         }
@@ -302,17 +312,29 @@ struct TutorialOverlay: View {
     /// safe-area estimate. Section highlights only appear once measured, so a
     /// missing frame degrades to "instruction card only" rather than a blank
     /// dark screen.
-    private func activeSpotlight(screenWidth: CGFloat, safeAreaTop: CGFloat)
+    private func activeSpotlight(screenWidth: CGFloat, screenHeight: CGFloat, safeAreaTop: CGFloat)
         -> (rect: CGRect, shape: SpotlightShapeKind, padding: CGFloat)? {
         guard let target = spotlightTarget(for: step) else { return nil }
         if let measured = TutorialSpotlightRegistry.shared.frames[target.key],
-           !measured.isEmpty {
+           !measured.isEmpty,
+           isOnScreen(measured, screenWidth: screenWidth, screenHeight: screenHeight) {
             return (measured, target.shape, target.padding)
         }
+        // Fallback estimate only for the always-present top toolbar buttons
+        // (1/3/9). Steps whose target may be absent — e.g. the Transfer Partners
+        // button on a card with no transfer partners — show no spotlight rather
+        // than point the circle at nothing (or off screen).
         if let fallback = toolbarFallbackFrame(screenWidth: screenWidth, safeAreaTop: safeAreaTop) {
             return (fallback, target.shape, target.padding)
         }
         return nil
+    }
+
+    /// Whether a reported frame actually sits within the screen. Toolbar items
+    /// occasionally report stale/detached coordinates; reject those.
+    private func isOnScreen(_ rect: CGRect, screenWidth: CGFloat, screenHeight: CGFloat) -> Bool {
+        rect.midX >= 0 && rect.midX <= screenWidth &&
+        rect.midY >= 0 && rect.midY <= screenHeight
     }
 
     /// Nav-bar estimates for the three toolbar-button steps, used only until the
@@ -334,10 +356,11 @@ struct TutorialOverlay: View {
     var body: some View {
         GeometryReader { geometry in
             let screenWidth = geometry.size.width
+            let screenHeight = geometry.size.height
             let safeAreaTop = geometry.safeAreaInsets.top
             // Read the frame during body evaluation so @Observable registry
             // updates trigger a re-render.
-            let spot = activeSpotlight(screenWidth: screenWidth, safeAreaTop: safeAreaTop)
+            let spot = activeSpotlight(screenWidth: screenWidth, screenHeight: screenHeight, safeAreaTop: safeAreaTop)
 
             ZStack {
                 if let spot {

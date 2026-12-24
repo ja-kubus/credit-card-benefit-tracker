@@ -15,7 +15,10 @@ struct CardTabsView: View {
     
     let card: UserCard
     var onDelete: (() -> Void)? = nil
-    
+    /// Tutorial-only: a section id to scroll to on appear ("earnRates", "cpp",
+    /// "benefits"). nil in normal use.
+    var tutorialScrollTarget: String? = nil
+
     @State private var selectedTab: TabSelection = .earnings
     @State private var showStatementUpload = false
     @State private var scrollToTarget: String?
@@ -78,7 +81,7 @@ struct CardTabsView: View {
                 
                 // ── Content ──
                 if selectedTab == .earnings {
-                    EarningsTabContent(card: card, onDelete: onDelete, scrollToTarget: $scrollToTarget)
+                    EarningsTabContent(card: card, onDelete: onDelete, scrollToTarget: $scrollToTarget, tutorialScrollTarget: tutorialScrollTarget)
                 } else {
                     PointsTabContent(card: card, showStatementUpload: $showStatementUpload)
                 }
@@ -129,7 +132,9 @@ struct EarningsTabContent: View {
     let card: UserCard
     var onDelete: (() -> Void)? = nil
     @Binding var scrollToTarget: String?
-    
+    /// Tutorial-only section id to scroll to when shown. nil in normal use.
+    var tutorialScrollTarget: String? = nil
+
     private var catalog: CatalogCard? {
         CreditCardCatalog.all.first { $0.id == card.catalogCardID }
     }
@@ -384,6 +389,7 @@ struct EarningsTabContent: View {
                     earningSection
                         .padding(.horizontal, 20)
                         .reportSpotlightFrame("tut.earnRates")
+                        .id("earnRates")
 
                     if benefitsByPeriod.isEmpty {
                         noBenefitsPlaceholder
@@ -396,14 +402,32 @@ struct EarningsTabContent: View {
                         }
                         .padding(.horizontal, 20)
                         .id("benefits")
+                        .reportSpotlightFrame("tut.benefits")
                     }
                     
                     Spacer().frame(height: 20)
                 }
             }
+            // Tutorial: jump to the section this step describes so its highlight
+            // is on screen. onAppear covers the first show; onChange covers
+            // moving between card-detail steps while the view persists.
+            .onAppear {
+                guard let target = tutorialScrollTarget else { return }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                    withAnimation(.easeInOut(duration: 0.35)) {
+                        scrollProxy.scrollTo(target, anchor: .top)
+                    }
+                }
+            }
+            .onChange(of: tutorialScrollTarget) { _, target in
+                guard let target else { return }
+                withAnimation(.easeInOut(duration: 0.35)) {
+                    scrollProxy.scrollTo(target, anchor: .top)
+                }
+            }
         }
     }
-    
+
     /// Format a cents-per-point value, e.g. 2.0 → "2¢", 0.5 → "0.5¢".
     private func cents(_ value: Double) -> String {
         value == value.rounded() ? String(format: "%.0f¢", value) : String(format: "%.1f¢", value)
@@ -463,6 +487,7 @@ struct EarningsTabContent: View {
             if let program {
                 cppInfoBlock(program: program)
                     .reportSpotlightFrame("tut.cpp")
+                    .id("cpp")
             }
 
             VStack(alignment: .leading, spacing: 8) {
