@@ -599,12 +599,13 @@ struct RecommendationsView: View {
     // points multiplier. (For cash back the multiplier equals the percent,
     // since its points are worth exactly 1¢.)
     private func multiplierString(_ multiplier: Double, isCashBack: Bool) -> String {
-        let unit = isCashBack ? "%" : "x"
-        if multiplier == multiplier.rounded() {
-            return String(format: "%.0f\(unit)", multiplier)
-        } else {
-            return String(format: "%.1f\(unit)", multiplier)
-        }
+        // Format the number FIRST, then append the unit. Interpolating "%" into
+        // the String(format:) pattern (e.g. "%.0f%") makes the trailing % an
+        // incomplete format specifier, which is dropped — so "6%" rendered as "6".
+        let number = multiplier == multiplier.rounded()
+            ? String(format: "%.0f", multiplier)
+            : String(format: "%.1f", multiplier)
+        return number + (isCashBack ? "%" : "x")
     }
 }
 
