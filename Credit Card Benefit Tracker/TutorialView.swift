@@ -32,6 +32,79 @@ extension View {
     }
 }
 
+// MARK: - Spotlight Cutout
+
+/// Shape of the hole the tutorial punches in its dimming overlay.
+enum SpotlightShapeKind {
+    case circle        // round controls, e.g. toolbar buttons
+    case roundedRect   // a whole section of the screen
+}
+
+/// A dimming overlay with an animated cut-out "spotlight" over `frame` (in
+/// GLOBAL coordinates). The hole grows from small to full each time it appears
+/// and carries a glowing ring, so the highlighted area is unmistakable and the
+/// rest of the screen is clearly darkened.
+private struct SpotlightCutout: View {
+    let frame: CGRect
+    let kind: SpotlightShapeKind
+    let padding: CGFloat
+    var dim: Double = 0.78
+
+    @State private var reveal: CGFloat = 0.12
+
+    /// The cut-out rect: a true circle (square bounds, sized to the longer edge
+    /// so it clears a pill-shaped control) for `.circle`, or the padded element
+    /// bounds for `.roundedRect`.
+    private var rect: CGRect {
+        switch kind {
+        case .circle:
+            let side = max(frame.width, frame.height) + padding * 2
+            return CGRect(x: frame.midX - side / 2, y: frame.midY - side / 2,
+                          width: side, height: side)
+        case .roundedRect:
+            return frame.insetBy(dx: -padding, dy: -padding)
+        }
+    }
+
+    private var cutoutShape: AnyShape {
+        switch kind {
+        case .circle:      return AnyShape(Circle())
+        case .roundedRect: return AnyShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        }
+    }
+
+    var body: some View {
+        // Positioned from the top-leading corner in a safe-area-ignoring stack,
+        // so offsets map directly to the reported global coordinates.
+        ZStack(alignment: .topLeading) {
+            Color.black.opacity(dim)
+
+            cutoutShape
+                .fill(Color.black)
+                .frame(width: rect.width, height: rect.height)
+                .scaleEffect(reveal)
+                .offset(x: rect.minX, y: rect.minY)
+                .blendMode(.destinationOut)
+        }
+        .compositingGroup()
+        .overlay(alignment: .topLeading) {
+            cutoutShape
+                .stroke(Color.white, lineWidth: 2.5)
+                .frame(width: rect.width, height: rect.height)
+                .scaleEffect(reveal)
+                .offset(x: rect.minX, y: rect.minY)
+                .shadow(color: Color.appCoral.opacity(0.9), radius: 10)
+        }
+        .ignoresSafeArea()
+        .onAppear {
+            reveal = 0.12
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.7)) {
+                reveal = 1
+            }
+        }
+    }
+}
+
 struct TutorialView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
@@ -202,31 +275,49 @@ struct TutorialOverlay: View {
     @State private var cardOffset: CGSize = .zero
     @State private var dragTranslation: CGSize = .zero
 
-    /// Returns true for steps where we should darken the background and spotlight a button
-    private func shouldSpotlight() -> Bool {
-        return [1, 3, 9].contains(step) // Steps with interactive buttons to click
+    private struct SpotlightTarget {
+        let key: String
+        let shape: SpotlightShapeKind
+        let padding: CGFloat
     }
-    
-    /// Get the spotlight frame for interactive buttons.
-    /// Prefers the button's actual measured frame (reported to
-    /// TutorialSpotlightRegistry in global coordinates); falls back to a
-    /// safe-area-based estimate if the button hasn't reported yet.
-    private func getSpotlightFrame(screenWidth: CGFloat, safeAreaTop: CGFloat) -> CGRect {
-        let registryKey: String?
+
+    /// Which on-screen region each step points at. Toolbar buttons get a circle;
+    /// sections of a screen get a rounded square. Steps with no target just show
+    /// the instruction card with no dimming.
+    private func spotlightTarget(for step: Int) -> SpotlightTarget? {
         switch step {
-        case 1: registryKey = "addCard"
-        case 3: registryKey = "gridToggle"
-        case 9: registryKey = "upload"
-        default: registryKey = nil
+        case 1: return SpotlightTarget(key: "addCard", shape: .circle, padding: 16)
+        case 3: return SpotlightTarget(key: "gridToggle", shape: .circle, padding: 16)
+        case 5: return SpotlightTarget(key: "tut.earnRates", shape: .roundedRect, padding: 6)
+        case 6: return SpotlightTarget(key: "tut.cpp", shape: .roundedRect, padding: 6)
+        case 7: return SpotlightTarget(key: "transferPartners", shape: .circle, padding: 16)
+        case 9: return SpotlightTarget(key: "upload", shape: .circle, padding: 16)
+        default: return nil
         }
+    }
 
-        if let key = registryKey,
-           let measured = TutorialSpotlightRegistry.shared.frames[key],
+    /// The spotlight to draw for the current step, if a frame is available.
+    /// Prefers the element's measured global frame (reported via
+    /// `reportSpotlightFrame`); for the top toolbar buttons it falls back to a
+    /// safe-area estimate. Section highlights only appear once measured, so a
+    /// missing frame degrades to "instruction card only" rather than a blank
+    /// dark screen.
+    private func activeSpotlight(screenWidth: CGFloat, safeAreaTop: CGFloat)
+        -> (rect: CGRect, shape: SpotlightShapeKind, padding: CGFloat)? {
+        guard let target = spotlightTarget(for: step) else { return nil }
+        if let measured = TutorialSpotlightRegistry.shared.frames[target.key],
            !measured.isEmpty {
-            return measured
+            return (measured, target.shape, target.padding)
         }
+        if let fallback = toolbarFallbackFrame(screenWidth: screenWidth, safeAreaTop: safeAreaTop) {
+            return (fallback, target.shape, target.padding)
+        }
+        return nil
+    }
 
-        // Fallback estimates (nav bar center ≈ safeAreaTop + 22)
+    /// Nav-bar estimates for the three toolbar-button steps, used only until the
+    /// button reports its real frame. (center ≈ safeAreaTop + 22)
+    private func toolbarFallbackFrame(screenWidth: CGFloat, safeAreaTop: CGFloat) -> CGRect? {
         let centerY = safeAreaTop + 22
         let size: CGFloat = 36
         func frame(centerX: CGFloat) -> CGRect {
@@ -236,38 +327,31 @@ struct TutorialOverlay: View {
         case 1: return frame(centerX: screenWidth - 30)
         case 3: return frame(centerX: 76)
         case 9: return frame(centerX: screenWidth - 78)
-        default: return .zero
+        default: return nil
         }
     }
-    
+
     var body: some View {
         GeometryReader { geometry in
             let screenWidth = geometry.size.width
             let safeAreaTop = geometry.safeAreaInsets.top
+            // Read the frame during body evaluation so @Observable registry
+            // updates trigger a re-render.
+            let spot = activeSpotlight(screenWidth: screenWidth, safeAreaTop: safeAreaTop)
 
             ZStack {
-                // Dark overlay with spotlight cutout for certain steps.
-                // Read the frame during body evaluation (not inside the Canvas
-                // closure) so @Observable registry updates trigger a re-render.
-                if shouldSpotlight() {
-                    let spotlightFrame = getSpotlightFrame(screenWidth: screenWidth, safeAreaTop: safeAreaTop)
-                    Canvas { context, size in
-                        var path = Path()
-                        path.addRect(CGRect(origin: .zero, size: size))
-                        path.addEllipse(in: spotlightFrame.insetBy(dx: -15, dy: -15)) // Larger circle for the hole
-
-                        context.fill(path, with: .color(.black.opacity(0.6)), style: FillStyle(eoFill: true))
-                    }
-                    .ignoresSafeArea()
+                if let spot {
+                    SpotlightCutout(frame: spot.rect, kind: spot.shape, padding: spot.padding)
+                        .id(step) // re-run the grow animation on every new step
                 }
 
                 VStack {
-                    // For steps 1, 3, 9 show at bottom (spotlighted buttons); others at top
-                    if [1, 3, 9].contains(step) {
+                    // When a region is spotlighted, keep the card at the bottom so
+                    // it doesn't sit on top of the highlight; otherwise at the top.
+                    if spot != nil {
                         Spacer()
                         instructionCard
                     } else {
-                        // Top position for other steps
                         instructionCard
                         Spacer()
                     }

@@ -95,6 +95,7 @@ struct CardTabsView: View {
                             showTransferPartners = true
                         } label: {
                             Label("Transfer Partners", systemImage: "arrow.left.arrow.right.circle")
+                                .reportSpotlightFrame("transferPartners")
                         }
                         .tint(Color.appCoral)
                     }
@@ -382,7 +383,8 @@ struct EarningsTabContent: View {
                     // ── Earning Rates ──
                     earningSection
                         .padding(.horizontal, 20)
-                    
+                        .reportSpotlightFrame("tut.earnRates")
+
                     if benefitsByPeriod.isEmpty {
                         noBenefitsPlaceholder
                     } else {
@@ -460,6 +462,7 @@ struct EarningsTabContent: View {
 
             if let program {
                 cppInfoBlock(program: program)
+                    .reportSpotlightFrame("tut.cpp")
             }
 
             VStack(alignment: .leading, spacing: 8) {
