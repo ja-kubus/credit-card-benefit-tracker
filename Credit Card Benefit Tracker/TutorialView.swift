@@ -380,6 +380,11 @@ struct TutorialOverlay: View {
             // Read the frame during body evaluation so @Observable registry
             // updates trigger a re-render.
             let spot = activeSpotlight(screenWidth: screenWidth, screenHeight: screenHeight, safeAreaTop: safeAreaTop)
+            // Spotlit steps keep the card at the bottom so it clears the highlight.
+            // Exception: the Benefits list (step 8) runs off the bottom of the
+            // screen, so a bottom card would cover it — put that one at the top.
+            // No spotlight → top, as before.
+            let cardAtTop = (spot == nil) || step == 8
 
             ZStack {
                 if let spot {
@@ -389,14 +394,12 @@ struct TutorialOverlay: View {
                 }
 
                 VStack {
-                    // When a region is spotlighted, keep the card at the bottom so
-                    // it doesn't sit on top of the highlight; otherwise at the top.
-                    if spot != nil {
-                        Spacer()
+                    if cardAtTop {
                         instructionCard
+                        Spacer()
                     } else {
-                        instructionCard
                         Spacer()
+                        instructionCard
                     }
                 }
             }
