@@ -510,7 +510,9 @@ struct CreditCardCatalog {
             annualFee: 150,
             imageName: "amex_green",
             accentColor: "#0B5D3B",
-            benefits: []
+            benefits: [
+                CatalogBenefit(name: "CLEAR Plus Credit", description: "Up to $199 per calendar year in statement credits when you pay for a CLEAR Plus membership with the card.", dollarAmount: 199, period: .annually, category: .travel),
+            ]
         ),
 
         CatalogCard(
@@ -848,6 +850,12 @@ struct CreditCardCatalog {
                 "4x points at restaurants worldwide.",
                 "4x points at U.S. supermarkets (up to the card's published limit).",
                 "3x points on flights booked directly with airlines or through Amex Travel."
+            ]
+        case "american_express_green_card":
+            return [
+                "3x points on travel and transit, including flights, hotels, taxis, and rideshares.",
+                "3x points at restaurants worldwide.",
+                "1x point on all other purchases."
             ]
         case "american_express_blue_cash_preferred":
             return [

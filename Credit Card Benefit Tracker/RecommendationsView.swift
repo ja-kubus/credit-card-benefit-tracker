@@ -46,6 +46,7 @@ struct CardRecommendationEngine {
     static let programs: [String: (name: String, cpp: Double)] = [
         "american_express_platinum_card":                         ("Amex MR", 2.0),
         "american_express_gold_card":                             ("Amex MR", 2.0),
+        "american_express_green_card":                            ("Amex MR", 2.0),
         "american_express_blue_cash_preferred":                   ("Cash Back", 1.0),
         "american_express_hilton_honors_aspire_card":             ("Hilton Honors", 0.5),
         "american_express_hilton_honors_surpass_card":            ("Hilton Honors", 0.5),
@@ -89,6 +90,9 @@ struct CardRecommendationEngine {
         ],
         "american_express_gold_card": [
             .dining: 4, .groceries: 4, .airlines: 3, .other: 1
+        ],
+        "american_express_green_card": [
+            .dining: 3, .airlines: 3, .hotels: 3, .transit: 3, .other: 1
         ],
         "american_express_blue_cash_preferred": [
             .groceries: 6, .streaming: 6, .gas: 3, .transit: 3, .other: 1
