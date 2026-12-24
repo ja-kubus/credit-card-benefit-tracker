@@ -11,7 +11,9 @@
 
 import Foundation
 
-enum StripeLinkConfig {
+// Pure, immutable configuration — opt out of the project's default MainActor
+// isolation so the `LinkBackendClient` actor can read these values off-main.
+nonisolated enum StripeLinkConfig {
     /// Base URL of YOUR backend, which holds the Stripe secret key and does all
     /// the sensitive work. Replace with your deployed backend's URL.
     static let backendBaseURL = URL(string: "https://linking-backend-517546542958.us-central1.run.app")!

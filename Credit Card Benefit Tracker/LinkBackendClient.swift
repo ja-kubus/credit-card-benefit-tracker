@@ -12,7 +12,7 @@ import Security
 
 // MARK: - Models
 
-struct LinkedAccount: Codable, Identifiable, Hashable {
+nonisolated struct LinkedAccount: Codable, Identifiable, Hashable {
     var id: String            // Stripe Financial Connections account id (fca_...)
     var name: String          // display name (from `displayName`)
     var institution: String
@@ -40,7 +40,7 @@ struct LinkedAccount: Codable, Identifiable, Hashable {
     }
 }
 
-struct RemoteTransaction: Codable, Identifiable, Hashable {
+nonisolated struct RemoteTransaction: Codable, Identifiable, Hashable {
     var id: String
     var accountId: String
     var accountName: String
@@ -89,12 +89,12 @@ struct RemoteTransaction: Codable, Identifiable, Hashable {
 
 // MARK: - Response envelopes (backend wraps payloads in an object)
 
-private struct SessionResponse: Decodable {
+private nonisolated struct SessionResponse: Decodable {
     let clientSecret: String
     let sessionId: String
 }
-private struct AccountsResponse: Decodable { let accounts: [LinkedAccount] }
-private struct TransactionsResponse: Decodable { let transactions: [RemoteTransaction] }
+private nonisolated struct AccountsResponse: Decodable { let accounts: [LinkedAccount] }
+private nonisolated struct TransactionsResponse: Decodable { let transactions: [RemoteTransaction] }
 
 // MARK: - Errors
 
@@ -116,7 +116,7 @@ enum LinkBackendError: LocalizedError {
 
 // MARK: - Keychain helper
 
-enum KeychainHelper {
+nonisolated enum KeychainHelper {
     private static let service = "com.creditcardbenefittracker.linking"
 
     static func set(_ value: String, for key: String) {

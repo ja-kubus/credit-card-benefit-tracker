@@ -114,11 +114,7 @@ struct PaywallView: View {
                     Text(tagline).font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer()
-                Text(product?.displayPrice ?? fallbackPrice(tier))
-                    .font(.title3.weight(.semibold))
-                + Text(" /mo")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
+                Text("\(Text(product?.displayPrice ?? fallbackPrice(tier)).font(.title3.weight(.semibold)))\(Text(" /mo").font(.caption).foregroundStyle(.secondary))")
             }
 
             ForEach(features, id: \.self) { f in

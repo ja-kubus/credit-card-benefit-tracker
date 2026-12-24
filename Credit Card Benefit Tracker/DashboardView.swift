@@ -807,7 +807,9 @@ struct SpendingRowSource {
 // MARK: - Spending Category Detail
 
 /// Lightweight Identifiable wrapper so a plain String can drive `.sheet(item:)`.
-private struct IdentifiableString: Identifiable {
+// nonisolated so it can be constructed inside the Binding's get closure
+// (a nonisolated context) under the project's default MainActor isolation.
+private nonisolated struct IdentifiableString: Identifiable {
     let value: String
     var id: String { value }
     init(_ value: String) { self.value = value }
