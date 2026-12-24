@@ -395,6 +395,12 @@ struct EarningsTabContent: View {
                     } else {
                         // ── Benefits by Period ────────────────────────
                         VStack(spacing: 16) {
+                            Text("Tap a benefit to see more details")
+                                .font(.subheadline)
+                                .italic()
+                                .foregroundStyle(.secondary)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+
                             ForEach(benefitsByPeriod, id: \.period) { group in
                                 benefitSection(period: group.period, items: group.benefits)
                             }
@@ -762,6 +768,10 @@ struct DetailBenefitRow: View {
                     Text(benefit.dollarAmount.formatted(.currency(code: "USD").precision(.fractionLength(0))) + " / \(benefit.period.rawValue.lowercased())")
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                }
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    withAnimation(.spring(duration: 0.25)) { expanded.toggle() }
                 }
 
                 Spacer()
